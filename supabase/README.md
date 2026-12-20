@@ -17,7 +17,7 @@ Owner: Vickson (Support Manager, Backend & AI). Design: SDS sections 2.5, 3.3, 4
 1. **Create the project.** At supabase.com → New project. Name `vanq-dev`, region **Southeast Asia (Singapore)**,
    a strong database password (keep it in your password manager).
 2. **Auth settings.** Authentication → Sign In / Providers → Email: turn **off** "Confirm email".
-3. **Install the CLI** (Windows): `scoop install supabase`, or `npm i -g supabase`.
+3. **CLI** (Windows): no install needed with Node: prefix every command with `npx supabase@latest` (or install with `scoop install supabase`). A global `npm i -g supabase` is not supported.
 4. **Link and push the schema** from the repository root:
    ```
    supabase login
