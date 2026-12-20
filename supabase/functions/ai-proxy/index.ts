@@ -4,7 +4,7 @@
 // Secrets (never in Git): OPENCODE_API_KEY. SUPABASE_URL / SUPABASE_ANON_KEY / SUPABASE_SERVICE_ROLE_KEY are
 // provided by Supabase automatically. Deploy: supabase functions deploy ai-proxy --no-verify-jwt
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { buildMessages, cacheKey, parsePlaces, validateRequest } from './logic.ts';
+import { buildMessages, cacheKey, parsePlaces, sessionId, USER_AGENT, validateRequest } from './logic.ts';
 
 const OPENCODE_URL = 'https://opencode.ai/inference/go/openai/v1/chat/completions';
 const MODEL = Deno.env.get('AI_MODEL') ?? 'deepseek-v4.1-flash';
@@ -114,7 +114,12 @@ Deno.serve(async (req) => {
   try {
     const res = await fetch(OPENCODE_URL, {
       method: 'POST',
-      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+        'User-Agent': USER_AGENT,
+        'x-opencode-session': await sessionId(userId, new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kuching' })),
+      },
       body: JSON.stringify(payload),
       signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
     });

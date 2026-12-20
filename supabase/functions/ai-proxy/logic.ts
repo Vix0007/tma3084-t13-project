@@ -106,3 +106,15 @@ export function parsePlaces(content: unknown): Place[] | null {
   }
   return places.length >= 3 ? places : null;
 }
+
+// OpenCode Go routing hint (docs: "send a stable session ID in x-opencode-session for each conversation").
+// One "conversation" = one user's suggestions on one MYT day, so repeated requests share the prompt cache.
+// The user id is hashed: OpenCode never sees who the tourist is.
+export async function sessionId(userId: string, mytDay: string): Promise<string> {
+  const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`vanq:${userId}`)));
+  const hex = Array.from(bytes.slice(0, 8), (b) => b.toString(16).padStart(2, '0')).join('');
+  return `vanq-${hex}-${mytDay}`;
+}
+
+// VanQ identifies itself honestly (docs ask for the client's own user agent, not a generic HTTP-library name).
+export const USER_AGENT = 'VanQ-ai-proxy/1.0 (+https://github.com/Vix0007/tma3084-t13-project)';

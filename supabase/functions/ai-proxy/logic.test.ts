@@ -68,3 +68,13 @@ test('long reasons are cut to 25 words, not rejected', () => {
   assert.equal(out![0].reason.replace('…', '').split(' ').length, 25);
   assert.equal(trimToWords('one two'), 'one two');
 });
+
+test('session id is stable per user and MYT day, and hides the user id', async () => {
+  const { sessionId } = await import('./logic.ts');
+  const a = await sessionId('11111111-2222-3333-4444-555555555555', '2026-12-20');
+  assert.equal(a, await sessionId('11111111-2222-3333-4444-555555555555', '2026-12-20'));
+  assert.notEqual(a, await sessionId('11111111-2222-3333-4444-555555555555', '2026-12-21'));
+  assert.notEqual(a, await sessionId('99999999-2222-3333-4444-555555555555', '2026-12-20'));
+  assert.match(a, /^vanq-[0-9a-f]{16}-2026-12-20$/);
+  assert.ok(!a.includes('1111'));
+});
