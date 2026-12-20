@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import '../../core/app_services.dart';
 import '../../main.dart';
+import '../../providers/auth_provider.dart';
 import '../../theme/app_text.dart';
 import '../../widgets/vanq_widgets.dart';
 import '../auth/login_screen.dart';
@@ -101,7 +104,11 @@ class ProfileScreen extends StatelessWidget {
         VanqButton(
           label: 'Log out',
           style: VanqButtonStyle.secondary,
-          onPressed: () => goTo(context, const LoginScreen()),
+          onPressed: () async {
+            final services = context.read<AppServices>();
+            if (!services.isDemo) await context.read<AuthProvider>().signOut();
+            if (context.mounted) goTo(context, const LoginScreen());
+          },
         ),
         Text('VanQ v1.0.0 · Team MLM (T13)', style: AppText.caption()),
       ],

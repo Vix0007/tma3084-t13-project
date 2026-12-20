@@ -1,12 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import '../../core/app_services.dart';
+import '../../core/role_router.dart';
 import '../../main.dart';
+import '../../providers/auth_provider.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text.dart';
 import '../../widgets/vanq_widgets.dart';
 import '../admin/admin_shell.dart';
 import '../customer/customer_shell.dart';
 import '../driver/driver_shell.dart';
+import 'register_screen.dart';
 
 /// UI-01 Login
 class LoginScreen extends StatefulWidget {
@@ -27,9 +32,16 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  void _signIn() {
-    // Prototype: any sign-in goes to the customer app.
-    goTo(context, const CustomerShell());
+  bool get _demo => context.read<AppServices>().isDemo;
+
+  Future<void> _signIn() async {
+    if (_demo) {
+      // Demo mode (no Supabase settings): any sign-in goes to the customer app.
+      goTo(context, const CustomerShell());
+      return;
+    }
+    final user = await context.read<AuthProvider>().signIn(_email.text, _password.text);
+    if (user != null && mounted) goTo(context, RoleRouter.homeFor(user.role));
   }
 
   @override
@@ -76,19 +88,36 @@ class _LoginScreenState extends State<LoginScreen> {
                         controller: _password,
                         obscure: true,
                       ),
+                      if (!_demo) ...[
+                        Builder(builder: (context) {
+                          final auth = context.watch<AuthProvider>();
+                          if (auth.errorMessage == null) return const SizedBox.shrink();
+                          return Padding(
+                            padding: const EdgeInsets.only(top: 16),
+                            child: Text(auth.errorMessage!,
+                                style: AppText.caption(color: AppColors.pendingText)),
+                          );
+                        }),
+                      ],
                       const SizedBox(height: 24),
-                      VanqButton(label: 'Sign In', onPressed: _signIn),
+                      Builder(builder: (context) {
+                        final loading = !_demo && context.watch<AuthProvider>().isLoading;
+                        return VanqButton(
+                            label: loading ? 'Signing in…' : 'Sign In',
+                            onPressed: loading ? null : _signIn);
+                      }),
                       const SizedBox(height: 24),
                       VanqButton(
                         label: 'New here? Create an account',
                         style: VanqButtonStyle.text,
-                        onPressed: () =>
-                            showToast(context, 'Sign-up is not part of this prototype'),
+                        onPressed: () => _demo
+                            ? showToast(context, 'Sign-up needs the Supabase backend')
+                            : push(context, const RegisterScreen()),
                       ),
                     ],
                   ),
                   const SizedBox(height: 32),
-                  Column(
+                  if (_demo) Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text('Prototype demo – sign in as:',

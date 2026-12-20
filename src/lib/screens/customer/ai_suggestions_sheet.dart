@@ -1,61 +1,50 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
-import '../../data/sample_data.dart';
+import '../../core/app_services.dart';
+import '../../models/suggestion.dart';
+import '../../providers/ai_suggestions_provider.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text.dart';
 import '../../widgets/vanq_widgets.dart';
 
-int _openCount = 0;
-
-/// UI-05 AI suggestions (bottom sheet). Returns the picked place name.
+/// UI-05 AI suggestions (bottom sheet, FR-AI-01). Returns the picked place name.
 ///
-/// Prototype behaviour: every second time the sheet opens it shows the
-/// "fallback" state (AI failed → popular places + Retry), so both Figma
-/// states can be demoed. Swap [_loadIdeas] for a real AI call later.
-Future<String?> showAiSuggestionsSheet(BuildContext context) {
-  _openCount++;
+/// Opens with no trip type selected; a request is sent only when "Get suggestions" is tapped (AC2).
+/// Any failure shows a banner and the popular places (SDS Table 6.4).
+Future<String?> showAiSuggestionsSheet(
+  BuildContext context, {
+  String area = 'Kuching',
+  int days = 3,
+  int groupSize = 8,
+}) {
+  final services = context.read<AppServices>();
   return showModalBottomSheet<String>(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
     barrierColor: const Color(0x660E1726),
-    builder: (_) => _AiSheet(simulateFailure: _openCount.isEven),
+    builder: (_) => ChangeNotifierProvider(
+      create: (_) => AiSuggestionsProvider(services.ai, services.places)..init(),
+      child: AiSuggestionsSheet(area: area, days: days, groupSize: groupSize),
+    ),
   );
 }
 
-class _AiSheet extends StatefulWidget {
-  const _AiSheet({required this.simulateFailure});
-  final bool simulateFailure;
+class AiSuggestionsSheet extends StatelessWidget {
+  const AiSuggestionsSheet({super.key, required this.area, required this.days, required this.groupSize});
+  final String area;
+  final int days;
+  final int groupSize;
 
-  @override
-  State<_AiSheet> createState() => _AiSheetState();
-}
-
-class _AiSheetState extends State<_AiSheet> {
-  String _tripType = tripTypes.first;
-  bool _loading = true;
-  late bool _failed = widget.simulateFailure;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadIdeas();
-  }
-
-  Future<void> _loadIdeas() async {
-    setState(() => _loading = true);
-    await Future<void>.delayed(const Duration(milliseconds: 700));
-    if (mounted) setState(() => _loading = false);
-  }
-
-  void _retry() {
-    setState(() => _failed = false);
-    _loadIdeas();
-  }
+  static const disclaimer = 'AI-generated suggestions. Please verify details before travelling.';
 
   @override
   Widget build(BuildContext context) {
+    final p = context.watch<AiSuggestionsProvider>();
     final height = MediaQuery.sizeOf(context).height;
+    void fetch() => p.fetch(area: area, days: days, groupSize: groupSize);
+    final showingAi = p.status == AiStatus.success;
     return Container(
       constraints: BoxConstraints(maxHeight: height * 0.88),
       decoration: const BoxDecoration(
@@ -74,10 +63,7 @@ class _AiSheetState extends State<_AiSheet> {
                 child: Container(
                   width: 40,
                   height: 5,
-                  decoration: BoxDecoration(
-                    color: AppColors.border,
-                    borderRadius: BorderRadius.circular(3),
-                  ),
+                  decoration: BoxDecoration(color: AppColors.border, borderRadius: BorderRadius.circular(3)),
                 ),
               ),
               const SizedBox(height: 16),
@@ -90,86 +76,108 @@ class _AiSheetState extends State<_AiSheet> {
                       children: [
                         Text('Place ideas for your trip', style: AppText.title()),
                         const SizedBox(height: 4),
-                        Text('Bako area · 3 days · 8 people',
-                            style: AppText.caption()),
+                        Text('$area area · $days days · $groupSize people', style: AppText.caption()),
                       ],
                     ),
                   ),
                   InkResponse(
                     onTap: () => Navigator.pop(context),
-                    child: const Icon(Icons.close_rounded,
-                        size: 24, color: AppColors.textSecondary),
+                    child: const Icon(Icons.close_rounded, size: 24, color: AppColors.textSecondary),
                   ),
                 ],
               ),
               const SizedBox(height: 16),
-              Text('Trip type', style: AppText.label()),
-              const SizedBox(height: 8),
-              ChipGroup(
-                options: tripTypes,
-                selected: _tripType,
-                onSelected: (t) {
-                  setState(() => _tripType = t);
-                  _loadIdeas();
-                },
-              ),
-              const SizedBox(height: 16),
-              if (_failed) ...[
-                _AiErrorBanner(onRetry: _retry),
+              if (!p.consentGiven) ...[
+                _ConsentCard(onAccept: p.acceptConsent),
+                const SizedBox(height: 16),
+              ] else ...[
+                Text('Trip type', style: AppText.label()),
+                const SizedBox(height: 8),
+                ChipGroup(options: SuggestionRequest.tripTypes, selected: p.tripType, onSelected: p.selectTripType),
+                if (p.inputError != null) ...[
+                  const SizedBox(height: 8),
+                  Text(p.inputError!, style: AppText.caption(color: AppColors.pendingText)),
+                ],
+                const SizedBox(height: 16),
+                VanqButton(
+                  label: p.isLoading ? 'Getting suggestions…' : 'Get suggestions',
+                  onPressed: p.isLoading ? null : fetch,
+                ),
                 const SizedBox(height: 16),
               ],
-              Row(
-                children: [
-                  const Icon(Icons.auto_awesome_outlined,
-                      size: 18, color: AppColors.brandPrimary),
-                  const SizedBox(width: 6),
-                  Text(_failed ? 'Popular places' : 'AI suggestions',
-                      style: AppText.label(color: AppColors.brandPrimary)),
-                ],
-              ),
-              const SizedBox(height: 16),
-              if (_loading)
+              if (p.bannerMessage != null) ...[
+                _AiErrorBanner(message: p.bannerMessage!, onRetry: p.showRetry ? fetch : null),
+                const SizedBox(height: 16),
+              ],
+              if (p.isLoading)
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 48),
-                  child: Center(
-                    child: CircularProgressIndicator(
-                        color: AppColors.brandPrimary),
-                  ),
+                  child: Center(child: CircularProgressIndicator(color: AppColors.brandPrimary)),
                 )
-              else
-                for (var i = 0; i < aiPlaceIdeas.length; i++) ...[
+              else if (p.results.isNotEmpty) ...[
+                Row(
+                  children: [
+                    const Icon(Icons.auto_awesome_outlined, size: 18, color: AppColors.brandPrimary),
+                    const SizedBox(width: 6),
+                    Text(showingAi ? 'AI suggestions' : 'Popular places',
+                        style: AppText.label(color: AppColors.brandPrimary)),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                for (var i = 0; i < p.results.length; i++) ...[
                   if (i > 0) const SizedBox(height: 12),
                   _AiPlaceCard(
                     number: i + 1,
-                    idea: aiPlaceIdeas[i],
-                    onTap: () => Navigator.pop(context, aiPlaceIdeas[i].name),
+                    idea: p.results[i],
+                    onTap: () => Navigator.pop(context, p.results[i].name),
                   ),
                 ],
-              const SizedBox(height: 16),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                decoration: BoxDecoration(
-                  color: AppColors.borderSoft,
-                  borderRadius: BorderRadius.circular(12),
+              ],
+              if (showingAi) ...[
+                const SizedBox(height: 16),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  decoration: BoxDecoration(color: AppColors.borderSoft, borderRadius: BorderRadius.circular(12)),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.info_outline_rounded, size: 16, color: AppColors.textSecondary),
+                      const SizedBox(width: 8),
+                      Expanded(child: Text(disclaimer, style: AppText.caption())),
+                    ],
+                  ),
                 ),
-                child: Row(
-                  children: [
-                    const Icon(Icons.info_outline_rounded,
-                        size: 16, color: AppColors.textSecondary),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        'AI-generated suggestions. Please verify details before travelling.',
-                        style: AppText.caption(),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              ],
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// First-use notice (NFR-AI-04, SDS 6.5).
+class _ConsentCard extends StatelessWidget {
+  const _ConsentCard({required this.onAccept});
+  final VoidCallback onAccept;
+
+  @override
+  Widget build(BuildContext context) {
+    return SurfaceCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('About AI suggestions', style: AppText.headline()),
+          const SizedBox(height: 8),
+          Text(
+            'To suggest places, VanQ sends only your trip type, area, number of days and group size to an '
+            'AI service. Your name, contact details and documents are never sent.',
+            style: AppText.body(color: AppColors.textSecondary),
+          ),
+          const SizedBox(height: 12),
+          VanqButton(label: 'Accept', onPressed: onAccept),
+          const SizedBox(height: 8),
+          Text('Until then, popular places are shown below.', style: AppText.caption()),
+        ],
       ),
     );
   }
@@ -179,7 +187,7 @@ class _AiSheetState extends State<_AiSheet> {
 class _AiPlaceCard extends StatelessWidget {
   const _AiPlaceCard({required this.number, required this.idea, required this.onTap});
   final int number;
-  final PlaceIdea idea;
+  final PlaceSuggestion idea;
   final VoidCallback onTap;
 
   @override
@@ -222,8 +230,9 @@ class _AiPlaceCard extends StatelessWidget {
 }
 
 class _AiErrorBanner extends StatelessWidget {
-  const _AiErrorBanner({required this.onRetry});
-  final VoidCallback onRetry;
+  const _AiErrorBanner({required this.message, this.onRetry});
+  final String message;
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -239,17 +248,12 @@ class _AiErrorBanner extends StatelessWidget {
               size: 18, color: AppColors.pendingText),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(
-              "Couldn't load AI suggestions. Showing popular places instead.",
-              style: AppText.caption(color: AppColors.pendingText),
-            ),
+            child: Text(message, style: AppText.caption(color: AppColors.pendingText)),
           ),
-          const SizedBox(width: 10),
-          PillAction(
-            label: 'Retry',
-            icon: Icons.refresh_rounded,
-            onTap: onRetry,
-          ),
+          if (onRetry != null) ...[
+            const SizedBox(width: 10),
+            PillAction(label: 'Retry', icon: Icons.refresh_rounded, onTap: onRetry),
+          ],
         ],
       ),
     );

@@ -1,0 +1,26 @@
+# Minimal Supabase CLI config for VanQ (supabase start / db reset / test db / functions serve).
+project_id = "vanq"
+
+[api]
+schemas = ["public"]
+
+[db]
+major_version = 15
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql"]
+
+[auth]
+site_url = "http://localhost:3000"
+# SDS 3.3 Auth step 7: no email confirmation (built-in mailer is limited to team addresses).
+[auth.email]
+enable_signup = true
+enable_confirmations = false
+
+[functions.ai-proxy]
+verify_jwt = false   # the function checks the user itself with auth.getUser (SDS 6.2)
+[functions.cleanup]
+verify_jwt = false   # called by pg_cron with the service role key; checked in code
+[functions.notify]
+verify_jwt = false   # called by a database webhook with a shared secret; checked in code

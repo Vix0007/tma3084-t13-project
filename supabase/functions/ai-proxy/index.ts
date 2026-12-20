@@ -1,0 +1,131 @@
+// ai-proxy (code name aiProxy) — SDS 6.2 / 6.4 / Figure 6.1.
+// Flow: verify user -> validate 4 fields -> cache (7 days) -> daily limit (10/MYT day) -> OpenCode Go (6 s)
+//       -> validate reply -> cache -> 200. Failures after counting are refunded.
+// Secrets (never in Git): OPENCODE_API_KEY. SUPABASE_URL / SUPABASE_ANON_KEY / SUPABASE_SERVICE_ROLE_KEY are
+// provided by Supabase automatically. Deploy: supabase functions deploy ai-proxy --no-verify-jwt
+import { createClient } from 'npm:@supabase/supabase-js@2';
+import { buildMessages, cacheKey, parsePlaces, validateRequest } from './logic.ts';
+
+const OPENCODE_URL = 'https://opencode.ai/inference/go/openai/v1/chat/completions';
+const MODEL = Deno.env.get('AI_MODEL') ?? 'deepseek-v4.1-flash';
+const PROVIDER_TIMEOUT_MS = 6000;
+const CACHE_DAYS = 7;
+// Set AI_STRICT_PARAMS=false if the gateway rejects response_format / thinking (week-1 check, SDS 6.2).
+const STRICT_PARAMS = (Deno.env.get('AI_STRICT_PARAMS') ?? 'true') !== 'false';
+
+// The phone app does not need CORS; these headers only let the Flutter web build call the proxy.
+const CORS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+};
+
+const json = (status: number, body: unknown) =>
+  new Response(JSON.stringify(body), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
+
+const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
+  auth: { persistSession: false, autoRefreshToken: false },
+});
+
+let areaCache: { areas: string[]; at: number } | null = null;
+async function knownAreas(): Promise<string[]> {
+  if (areaCache && Date.now() - areaCache.at < 10 * 60_000) return areaCache.areas;
+  const { data, error } = await admin.from('destinations').select('area');
+  if (error) throw error;
+  const areas = [...new Set((data ?? []).map((r: { area: string }) => r.area))];
+  areaCache = { areas, at: Date.now() };
+  return areas;
+}
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
+  if (req.method !== 'POST') return json(405, { error: 'POST only' });
+
+  // 1. Who is calling? Only a signed-in user (the anon key alone is not enough).
+  const jwt = req.headers.get('Authorization')?.replace(/^Bearer\s+/i, '');
+  if (!jwt) return json(401, { error: 'not_signed_in' });
+  const { data: userData, error: userError } = await admin.auth.getUser(jwt);
+  if (userError || !userData?.user) return json(401, { error: 'not_signed_in' });
+  const userId = userData.user.id;
+
+  // 2. Validate the four fields (400, no AI call, no count).
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    return json(400, { error: 'invalid_json' });
+  }
+  const v = validateRequest(body, await knownAreas());
+  if (!v.ok) return json(400, { error: 'invalid_input', detail: v.error });
+  const key = cacheKey(v.request);
+
+  // 3. Cache first: a cached answer is free and does not count towards the limit.
+  const since = new Date(Date.now() - CACHE_DAYS * 86_400_000).toISOString();
+  const { data: cached } = await admin.from('ai_cache').select('response_json')
+    .eq('cache_key', key).gte('created_at', since).maybeSingle();
+  if (cached?.response_json) return json(200, { ...cached.response_json, cached: true });
+
+  // 4. Daily limit (atomic). No row back = limit reached.
+  const { data: count, error: quotaError } = await admin.rpc('consume_ai_quota', { p_user: userId });
+  if (quotaError) {
+    console.error('consume_ai_quota failed', quotaError.message);
+    return json(502, { error: 'unavailable' });
+  }
+  if (count === null) return json(429, { error: 'daily_limit' });
+
+  const refund = async () => {
+    const { error } = await admin.rpc('refund_ai_quota', { p_user: userId });
+    if (error) console.error('refund_ai_quota failed', error.message);
+  };
+
+  // 5. Call OpenCode Go with a 6-second limit.
+  const apiKey = Deno.env.get('OPENCODE_API_KEY');
+  if (!apiKey) {
+    console.error('OPENCODE_API_KEY is not set');
+    await refund();
+    return json(502, { error: 'unavailable' });
+  }
+  const payload: Record<string, unknown> = {
+    model: MODEL,
+    messages: buildMessages(v.request),
+    max_tokens: 500,
+    stream: false,
+  };
+  if (STRICT_PARAMS) {
+    payload.response_format = { type: 'json_object' };
+    payload.thinking = { type: 'disabled' };
+  }
+  let content: unknown;
+  try {
+    const res = await fetch(OPENCODE_URL, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
+    });
+    if (!res.ok) {
+      console.error('provider error', res.status, (await res.text()).slice(0, 300));
+      await refund();
+      return json(502, { error: 'unavailable' });
+    }
+    const data = await res.json();
+    content = data?.choices?.[0]?.message?.content;
+  } catch (e) {
+    await refund();
+    const timedOut = e instanceof DOMException && (e.name === 'TimeoutError' || e.name === 'AbortError');
+    console.error(timedOut ? 'provider timeout' : 'provider fetch failed', String(e));
+    return json(timedOut ? 504 : 502, { error: timedOut ? 'timeout' : 'unavailable' });
+  }
+
+  // 6. Validate the reply; unusable or off-topic -> 422 (app shows the fallback), counter refunded.
+  const places = parsePlaces(content);
+  if (!places) {
+    await refund();
+    return json(422, { error: 'bad_ai_reply' });
+  }
+  const result = { places };
+  const { error: cacheError } = await admin.from('ai_cache')
+    .upsert({ cache_key: key, response_json: result, created_at: new Date().toISOString() });
+  if (cacheError) console.error('cache write failed', cacheError.message);
+  return json(200, result);
+});

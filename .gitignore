@@ -14,3 +14,14 @@ build/
 .DS_Store
 Thumbs.db
 coverage/
+
+# Secrets and per-environment settings (SDS 7.3): only env/example.json is committed
+src/env/*.json
+!src/env/example.json
+.env
+.env.*
+supabase/.temp/
+supabase/.branches/
+key.properties
+*.jks
+*.keystore
