@@ -37,6 +37,10 @@ end $$;
 
 create or replace function tests.seed_base() returns void language plpgsql as $$
 begin
+  -- supabase db reset / test db loads seed.sql first; start from a known state (each test file rolls back).
+  delete from public.pricing_rules;
+  delete from public.destinations;
+  delete from public.vans;
   insert into auth.users (id, email, raw_user_meta_data) values
     (tests.id('a1'), 'admin@vanq.test',   '{"full_name":"Van Sewa Admin"}'),
     (tests.id('e1'), 'ahmad@vanq.test',   '{"full_name":"Ahmad"}'),
