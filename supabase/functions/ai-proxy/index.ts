@@ -4,7 +4,9 @@
 // Secrets (never in Git): OPENCODE_API_KEY. SUPABASE_URL / SUPABASE_ANON_KEY / SUPABASE_SERVICE_ROLE_KEY are
 // provided by Supabase automatically. Deploy: supabase functions deploy ai-proxy --no-verify-jwt
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { buildMessages, cacheKey, parsePlaces, sessionId, USER_AGENT, validateRequest } from './logic.ts';
+import {
+  buildMessages, cacheKey, candidatePlaces, type Destination, keepKnown, parsePlaces, sessionId, USER_AGENT, validateRequest,
+} from './logic.ts';
 
 const OPENCODE_URL = 'https://opencode.ai/inference/go/openai/v1/chat/completions';
 const MODEL = Deno.env.get('AI_MODEL') ?? 'deepseek-v4.1-flash';
@@ -42,18 +44,14 @@ const admin = createClient(Deno.env.get('SUPABASE_URL')!, serverKey(), {
   auth: { persistSession: false, autoRefreshToken: false },
 });
 
-// Areas and their known places, from the destinations table (refreshed every 10 minutes).
-let areaCache: { places: Map<string, string[]>; at: number } | null = null;
-async function destinationsByArea(): Promise<Map<string, string[]>> {
-  if (areaCache && Date.now() - areaCache.at < 10 * 60_000) return areaCache.places;
-  const { data, error } = await admin.from('destinations').select('area, name');
+// Destinations (area, name, trip types), from the destinations table (refreshed every 10 minutes).
+let destCache: { rows: Destination[]; at: number } | null = null;
+async function destinations(): Promise<Destination[]> {
+  if (destCache && Date.now() - destCache.at < 10 * 60_000) return destCache.rows;
+  const { data, error } = await admin.from('destinations').select('area, name, trip_types');
   if (error) throw error;
-  const places = new Map<string, string[]>();
-  for (const r of (data ?? []) as { area: string; name: string }[]) {
-    places.set(r.area, [...(places.get(r.area) ?? []), r.name]);
-  }
-  areaCache = { places, at: Date.now() };
-  return places;
+  destCache = { rows: (data ?? []) as Destination[], at: Date.now() };
+  return destCache.rows;
 }
 
 // Verifies the user's token. getClaims checks it locally with the project's signing keys when it can
@@ -83,16 +81,16 @@ Deno.serve(async (req) => {
   // 2. Read the body and the area list at the same time (speed fix after TC-AI-03 run 1).
   const jwt = req.headers.get('Authorization')?.replace(/^Bearer\s+/i, '');
   if (!jwt) return json(401, { error: 'not_signed_in' });
-  const [userId, body, byArea] = await Promise.all([
+  const [userId, body, dest] = await Promise.all([
     signedInUser(jwt),
     req.json().catch(() => undefined) as Promise<unknown>,
-    destinationsByArea(),
+    destinations(),
   ]);
   if (!userId) return json(401, { error: 'not_signed_in' });
   if (body === undefined) return json(400, { error: 'invalid_json' });
 
   // Validate the four fields (400, no AI call, no count).
-  const v = validateRequest(body, [...byArea.keys()]);
+  const v = validateRequest(body, [...new Set(dest.map((d) => d.area))]);
   if (!v.ok) return json(400, { error: 'invalid_input', detail: v.error });
   const key = cacheKey(v.request);
 
@@ -122,9 +120,10 @@ Deno.serve(async (req) => {
     await refund();
     return json(502, { error: 'unavailable' });
   }
+  const known = candidatePlaces(dest, v.request.area, v.request.tripType);
   const payload: Record<string, unknown> = {
     model: MODEL,
-    messages: buildMessages(v.request, byArea.get(v.request.area) ?? []),
+    messages: buildMessages(v.request, known),
     max_tokens: 500,
     stream: false,
   };
@@ -160,12 +159,12 @@ Deno.serve(async (req) => {
   }
 
   // 6. Validate the reply; unusable or off-topic -> 422 (app shows the fallback), counter refunded.
-  const places = parsePlaces(content);
-  if (!places) {
+  const parsed = parsePlaces(content);
+  if (!parsed) {
     await refund();
     return json(422, { error: 'bad_ai_reply' });
   }
-  const result = { places };
+  const result = { places: keepKnown(parsed, known) };
   // Answer first; the cache write finishes in the background.
   const write = admin.from('ai_cache')
     .upsert({ cache_key: key, response_json: result, created_at: new Date().toISOString() })

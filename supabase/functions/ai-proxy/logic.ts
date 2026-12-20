@@ -46,7 +46,7 @@ export function validateRequest(body: unknown, knownAreas: readonly string[]): V
 
 /** Normalised key shared by all tourists; contains no personal data (NFR-AI-04). */
 // Bump PROMPT_VERSION when the prompt changes, so answers cached under the old prompt are not reused.
-export const PROMPT_VERSION = 'v3';
+export const PROMPT_VERSION = 'v4';
 
 export function cacheKey(r: SuggestionRequest): string {
   return [PROMPT_VERSION, r.tripType, r.area, r.days, r.groupSize].join('|').toLowerCase();
@@ -57,9 +57,10 @@ export const SYSTEM_PROMPT = [
   'Every area is in southwest Sarawak, near Kuching (Kuching, Samarahan and Sri Aman Divisions).',
   'Suggest only real places within about a 2-hour drive of the requested area. Never suggest places in Miri,',
   'Bintulu, Sibu, Mulu or other distant parts of Sarawak.',
-  'knownPlaces gives a few examples in that area: you may use them, and always add other real nearby places so',
-  'that you return 4 places in total.',
-  'Reply ONLY with valid JSON: {"places":[{"name":"","category":"","reason":""}]} with exactly 4 places.',
+  'knownPlaces lists real places in or near the area that suit the trip type, nearest first.',
+  'Choose your places from knownPlaces and copy each name exactly. Only if knownPlaces has fewer than 4 names,',
+  'add well-known real places within about 2 hours that suit the trip type. Never make up a place.',
+  'Reply ONLY with valid JSON: {"places":[{"name":"","category":"","reason":""}]} with 4 places.',
   'category is one or two words. Each reason is one sentence of at most 15 words.',
   'Do not invent opening hours, prices or distances.',
   'If the request is not about travel in Sarawak, reply {"places":[]}.',
@@ -75,6 +76,50 @@ export function buildMessages(r: SuggestionRequest, knownPlaces: readonly string
     { role: 'system', content: SYSTEM_PROMPT },
     { role: 'user', content: knownPlaces.length ? `${base}; knownPlaces=${knownPlaces.join(', ')}` : base },
   ];
+}
+
+/** A row of the destinations table (admin data). */
+export interface Destination {
+  area: string;
+  name: string;
+  trip_types?: string[] | null;
+}
+
+/** Areas within about 2 hours by road, nearest first (southwest Sarawak). */
+export const NEARBY: Record<string, string[]> = {
+  Kuching: ['Samarahan', 'Bau', 'Serian', 'Lundu'],
+  Samarahan: ['Kuching', 'Serian'],
+  Bau: ['Kuching', 'Lundu'],
+  Lundu: ['Bau', 'Kuching'],
+  Serian: ['Samarahan', 'Kuching', 'Simunjan'],
+  Simunjan: ['Serian', 'Samarahan', 'Sri Aman'],
+  'Sri Aman': ['Simunjan', 'Serian'],
+};
+
+/** Places that suit the trip type: the area's own first, then nearby areas. At most `max`. */
+export function candidatePlaces(rows: readonly Destination[], area: string, tripType: string, max = 8): string[] {
+  const fits = (d: Destination) => (d.trip_types ?? []).some((t) => t.toLowerCase() === tripType.toLowerCase());
+  const out: string[] = [];
+  for (const a of [area, ...(NEARBY[area] ?? [])]) {
+    for (const d of rows) if (d.area === a && fits(d) && !out.includes(d.name)) out.push(d.name);
+  }
+  return out.slice(0, max);
+}
+
+const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+
+/**
+ * Keeps only places from the known list when at least 3 of them remain, so a made-up place is dropped.
+ * With fewer than 3 known matches the reply is kept as it is (the model had to add its own places).
+ */
+export function keepKnown(places: Place[], known: readonly string[]): Place[] {
+  if (known.length < 3) return places;
+  const k = known.map(norm);
+  const kept = places.filter((p) => {
+    const n = norm(p.name);
+    return k.some((x) => n === x || n.includes(x) || x.includes(n));
+  });
+  return kept.length >= 3 ? kept : places;
 }
 
 export const MAX_REASON_WORDS = 25;

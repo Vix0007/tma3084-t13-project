@@ -2,7 +2,9 @@
 // Run: node --experimental-strip-types --test supabase/functions/ai-proxy/logic.test.ts   (or: deno test)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildMessages, cacheKey, parsePlaces, trimToWords, validateRequest } from './logic.ts';
+import {
+  buildMessages, cacheKey, candidatePlaces, keepKnown, parsePlaces, trimToWords, validateRequest,
+} from './logic.ts';
 
 const AREAS = ['Kuching', 'Bau', 'Lundu', 'Samarahan', 'Serian', 'Simunjan', 'Sri Aman'];
 const good = { tripType: 'Family', area: 'Kuching', days: 3, groupSize: 4 };
@@ -35,7 +37,7 @@ test('ranges: days 1-14, group 1-18, unknown area', () => {
 test('cache key has only the four trip fields', () => {
   const v = validateRequest(good, AREAS);
   assert.ok(v.ok);
-  if (v.ok) assert.equal(cacheKey(v.request), 'v3|family|kuching|3|4');
+  if (v.ok) assert.equal(cacheKey(v.request), 'v4|family|kuching|3|4');
 });
 
 test('user message is built from fields only', () => {
@@ -83,4 +85,27 @@ test('session id is stable per user and MYT day, and hides the user id', async (
   assert.notEqual(a, await sessionId('99999999-2222-3333-4444-555555555555', '2026-12-20'));
   assert.match(a, /^vanq-[0-9a-f]{16}-2026-12-20$/);
   assert.ok(!a.includes('1111'));
+});
+
+test('candidatePlaces: own area first, then nearby areas, only places that suit the trip type', () => {
+  const rows = [
+    { area: 'Simunjan', name: 'Simunjan Market', trip_types: ['Food'] },
+    { area: 'Kuching', name: 'Bako National Park', trip_types: ['Nature', 'Adventure'] },
+    { area: 'Serian', name: 'Ranchan Recreational Park', trip_types: ['Nature', 'Family'] },
+    { area: 'Sri Aman', name: 'Batang Ai National Park', trip_types: ['Nature'] },
+    { area: 'Serian', name: 'Serian Market', trip_types: ['Food'] },
+  ];
+  assert.deepEqual(candidatePlaces(rows, 'Simunjan', 'Nature'), ['Ranchan Recreational Park', 'Batang Ai National Park']);
+  assert.deepEqual(candidatePlaces(rows, 'Simunjan', 'Food'), ['Simunjan Market', 'Serian Market']);
+  assert.deepEqual(candidatePlaces(rows, 'Kuching', 'adventure'), ['Bako National Park']);
+});
+
+test('keepKnown drops made-up places when 3 or more known ones remain', () => {
+  const p = (name: string) => ({ name, category: 'x', reason: 'y' });
+  const known = ['Fairy Cave', 'Wind Cave Nature Reserve', 'Tasik Biru', 'Bako National Park'];
+  const reply = [p('Fairy Cave'), p('Wind Cave'), p('Tasik Biru (Blue Lake)'), p('Krokong Waterfall')];
+  assert.deepEqual(keepKnown(reply, known).map((x) => x.name), ['Fairy Cave', 'Wind Cave', 'Tasik Biru (Blue Lake)']);
+  const mostlyNew = [p('Fairy Cave'), p('Bau Hill'), p('Krokong Waterfall')];
+  assert.equal(keepKnown(mostlyNew, known).length, 3);
+  assert.equal(keepKnown(reply, ['Fairy Cave', 'Tasik Biru']).length, 4);
 });
