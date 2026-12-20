@@ -56,25 +56,42 @@ async function destinationsByArea(): Promise<Map<string, string[]>> {
   return places;
 }
 
+// Verifies the user's token. getClaims checks it locally with the project's signing keys when it can
+// (no network call); otherwise it asks the Auth server, like getUser.
+async function signedInUser(jwt: string): Promise<string | null> {
+  try {
+    // deno-lint-ignore no-explicit-any
+    const auth = admin.auth as any;
+    if (typeof auth.getClaims === 'function') {
+      const { data, error } = await auth.getClaims(jwt);
+      const sub = data?.claims?.sub;
+      if (!error && typeof sub === 'string' && data?.claims?.role === 'authenticated') return sub;
+      if (!error) return null;
+    }
+    const { data, error } = await admin.auth.getUser(jwt);
+    return error || !data?.user ? null : data.user.id;
+  } catch {
+    return null;
+  }
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   if (req.method !== 'POST') return json(405, { error: 'POST only' });
 
   // 1. Who is calling? Only a signed-in user (the anon key alone is not enough).
+  // 2. Read the body and the area list at the same time (speed fix after TC-AI-03 run 1).
   const jwt = req.headers.get('Authorization')?.replace(/^Bearer\s+/i, '');
   if (!jwt) return json(401, { error: 'not_signed_in' });
-  const { data: userData, error: userError } = await admin.auth.getUser(jwt);
-  if (userError || !userData?.user) return json(401, { error: 'not_signed_in' });
-  const userId = userData.user.id;
+  const [userId, body, byArea] = await Promise.all([
+    signedInUser(jwt),
+    req.json().catch(() => undefined) as Promise<unknown>,
+    destinationsByArea(),
+  ]);
+  if (!userId) return json(401, { error: 'not_signed_in' });
+  if (body === undefined) return json(400, { error: 'invalid_json' });
 
-  // 2. Validate the four fields (400, no AI call, no count).
-  let body: unknown;
-  try {
-    body = await req.json();
-  } catch {
-    return json(400, { error: 'invalid_json' });
-  }
-  const byArea = await destinationsByArea();
+  // Validate the four fields (400, no AI call, no count).
   const v = validateRequest(body, [...byArea.keys()]);
   if (!v.ok) return json(400, { error: 'invalid_input', detail: v.error });
   const key = cacheKey(v.request);
@@ -149,8 +166,12 @@ Deno.serve(async (req) => {
     return json(422, { error: 'bad_ai_reply' });
   }
   const result = { places };
-  const { error: cacheError } = await admin.from('ai_cache')
-    .upsert({ cache_key: key, response_json: result, created_at: new Date().toISOString() });
-  if (cacheError) console.error('cache write failed', cacheError.message);
+  // Answer first; the cache write finishes in the background.
+  const write = admin.from('ai_cache')
+    .upsert({ cache_key: key, response_json: result, created_at: new Date().toISOString() })
+    .then(({ error }) => { if (error) console.error('cache write failed', error.message); });
+  // deno-lint-ignore no-explicit-any
+  const runtime = (globalThis as any).EdgeRuntime;
+  if (runtime?.waitUntil) runtime.waitUntil(write); else await write;
   return json(200, result);
 });

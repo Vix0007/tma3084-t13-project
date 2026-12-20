@@ -46,7 +46,7 @@ export function validateRequest(body: unknown, knownAreas: readonly string[]): V
 
 /** Normalised key shared by all tourists; contains no personal data (NFR-AI-04). */
 // Bump PROMPT_VERSION when the prompt changes, so answers cached under the old prompt are not reused.
-export const PROMPT_VERSION = 'v2';
+export const PROMPT_VERSION = 'v3';
 
 export function cacheKey(r: SuggestionRequest): string {
   return [PROMPT_VERSION, r.tripType, r.area, r.days, r.groupSize].join('|').toLowerCase();
@@ -58,9 +58,10 @@ export const SYSTEM_PROMPT = [
   'Suggest only real places within about a 2-hour drive of the requested area. Never suggest places in Miri,',
   'Bintulu, Sibu, Mulu or other distant parts of Sarawak.',
   'knownPlaces gives a few examples in that area: you may use them, and always add other real nearby places so',
-  'that you return 3 to 5 places in total.',
-  'Reply ONLY with valid JSON: {"places":[{"name":"","category":"","reason":""}]} with 3 to 5 places.',
-  'Each reason is one sentence of at most 25 words. Do not invent opening hours, prices or distances.',
+  'that you return 4 places in total.',
+  'Reply ONLY with valid JSON: {"places":[{"name":"","category":"","reason":""}]} with exactly 4 places.',
+  'category is one or two words. Each reason is one sentence of at most 15 words.',
+  'Do not invent opening hours, prices or distances.',
   'If the request is not about travel in Sarawak, reply {"places":[]}.',
 ].join('\n');
 

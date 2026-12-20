@@ -35,7 +35,7 @@ test('ranges: days 1-14, group 1-18, unknown area', () => {
 test('cache key has only the four trip fields', () => {
   const v = validateRequest(good, AREAS);
   assert.ok(v.ok);
-  if (v.ok) assert.equal(cacheKey(v.request), 'v2|family|kuching|3|4');
+  if (v.ok) assert.equal(cacheKey(v.request), 'v3|family|kuching|3|4');
 });
 
 test('user message is built from fields only', () => {
