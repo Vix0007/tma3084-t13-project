@@ -100,7 +100,8 @@ class _AiSuggestionsSheetState extends State<AiSuggestionsSheet> {
                       children: [
                         Text('Place ideas for your trip', style: AppText.title()),
                         const SizedBox(height: 4),
-                        Text('$area area · $days days · $groupSize people', style: AppText.caption()),
+                        Text('$area area · $days ${days == 1 ? 'day' : 'days'} · $groupSize ${groupSize == 1 ? 'person' : 'people'}',
+                            style: AppText.caption()),
                       ],
                     ),
                   ),
