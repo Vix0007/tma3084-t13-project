@@ -3,13 +3,32 @@
 // rows, so this function uses the Storage API, then deletes the matching booking_documents rows.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
-const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+// Server key. Supabase retires the legacy service_role key in early 2027, so prefer a new secret key:
+// VANQ_SECRET_KEY (a function secret you can set to an sb_secret_... key), then the platform's SUPABASE_SECRET_KEYS,
+// then the legacy SUPABASE_SERVICE_ROLE_KEY. Never sent to the app.
+function serverKey(): string {
+  const own = Deno.env.get('VANQ_SECRET_KEY');
+  if (own) return own;
+  try {
+    const keys = JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS') ?? '{}');
+    if (typeof keys?.default === 'string' && keys.default) return keys.default;
+  } catch {
+    // not provided on this project
+  }
+  return Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+}
+
+const serviceKey = serverKey();
 const admin = createClient(Deno.env.get('SUPABASE_URL')!, serviceKey, { auth: { persistSession: false } });
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 
 Deno.serve(async (req) => {
-  if (req.headers.get('Authorization') !== `Bearer ${serviceKey}`) return json(401, { error: 'unauthorised' });
+  // The nightly job sends the value stored in Vault as service_role_key: either CLEANUP_SECRET or the server key.
+  const auth = req.headers.get('Authorization') ?? '';
+  const allowed = [Deno.env.get('CLEANUP_SECRET'), serviceKey, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')]
+    .filter((k): k is string => !!k).map((k) => `Bearer ${k}`);
+  if (!allowed.includes(auth)) return json(401, { error: 'unauthorised' });
 
   // list_retention_files(): IC/passport files 30 days after Completed/Cancelled + draft uploads older than 24 h.
   const { data, error } = await admin.rpc('list_retention_files');

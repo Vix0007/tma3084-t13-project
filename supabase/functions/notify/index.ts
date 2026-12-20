@@ -5,7 +5,22 @@
 // The in-app list and Realtime still work if a push is lost, so failures are logged, not retried.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
-const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
+// Server key. Supabase retires the legacy service_role key in early 2027, so prefer a new secret key:
+// VANQ_SECRET_KEY (a function secret you can set to an sb_secret_... key), then the platform's SUPABASE_SECRET_KEYS,
+// then the legacy SUPABASE_SERVICE_ROLE_KEY. Never sent to the app.
+function serverKey(): string {
+  const own = Deno.env.get('VANQ_SECRET_KEY');
+  if (own) return own;
+  try {
+    const keys = JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS') ?? '{}');
+    if (typeof keys?.default === 'string' && keys.default) return keys.default;
+  } catch {
+    // not provided on this project
+  }
+  return Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+}
+
+const admin = createClient(Deno.env.get('SUPABASE_URL')!, serverKey(), {
   auth: { persistSession: false },
 });
 const json = (status: number, body: unknown) =>
