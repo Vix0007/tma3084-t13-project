@@ -95,6 +95,29 @@ void main() {
     expect(find.text('Retry'), findsOneWidget);
   });
 
+  testWidgets('Trip details: area, days and group size can be changed and are sent with the request', (tester) async {
+    final ai = FakeAiService(places: places(3));
+    await pumpSheet(tester, ai);
+    await tester.tap(find.byKey(const Key('ai-area')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Lundu').last);
+    await tester.pumpAndSettle();
+    for (final k in ['ai-days-plus', 'ai-days-plus', 'ai-group-minus']) {
+      await tester.tap(find.byKey(Key(k)));
+      await tester.pump();
+    }
+    expect(find.text('5 days'), findsOneWidget);
+    expect(find.text('3 people'), findsOneWidget);
+    await tester.tap(find.text('Nature'));
+    await tester.pump();
+    await tester.tap(find.text('Get suggestions'));
+    await tester.pumpAndSettle();
+    expect(ai.lastRequest?.area, 'Lundu');
+    expect(ai.lastRequest?.days, 5);
+    expect(ai.lastRequest?.groupSize, 3);
+    expect(find.text('Lundu area · 5 days · 3 people'), findsOneWidget);
+  });
+
   testWidgets('NFR-AI-04: before consent only popular places, no trip-type chips', (tester) async {
     final ai = FakeAiService(places: places(3));
     await pumpSheet(tester, ai, consent: false);

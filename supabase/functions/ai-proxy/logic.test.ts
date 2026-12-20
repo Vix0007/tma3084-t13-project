@@ -35,13 +35,19 @@ test('ranges: days 1-14, group 1-18, unknown area', () => {
 test('cache key has only the four trip fields', () => {
   const v = validateRequest(good, AREAS);
   assert.ok(v.ok);
-  if (v.ok) assert.equal(cacheKey(v.request), 'family|kuching|3|4');
+  if (v.ok) assert.equal(cacheKey(v.request), 'v2|family|kuching|3|4');
 });
 
 test('user message is built from fields only', () => {
   const v = validateRequest(good, AREAS);
   assert.ok(v.ok);
   if (v.ok) assert.equal(buildMessages(v.request)[1].content, 'tripType=family; area=Kuching; days=3; groupSize=4');
+  if (v.ok) {
+    assert.equal(
+      buildMessages(v.request, ['Bako National Park', 'Kuching Waterfront'])[1].content,
+      'tripType=family; area=Kuching; days=3; groupSize=4; knownPlaces=Bako National Park, Kuching Waterfront',
+    );
+  }
 });
 
 const place = (n: number) => ({ name: `Place ${n}`, category: 'nature', reason: 'A short reason.' });

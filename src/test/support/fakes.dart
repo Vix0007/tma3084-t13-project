@@ -78,10 +78,12 @@ class FakeAiService implements AiService {
   List<PlaceSuggestion> places;
   AiException? error;
   int calls = 0;
+  SuggestionRequest? lastRequest;
 
   @override
   Future<List<PlaceSuggestion>> getPlaceSuggestions(SuggestionRequest r) async {
     calls++;
+    lastRequest = r;
     if (error != null) throw error!;
     return places;
   }

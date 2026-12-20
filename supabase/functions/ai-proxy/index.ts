@@ -42,14 +42,18 @@ const admin = createClient(Deno.env.get('SUPABASE_URL')!, serverKey(), {
   auth: { persistSession: false, autoRefreshToken: false },
 });
 
-let areaCache: { areas: string[]; at: number } | null = null;
-async function knownAreas(): Promise<string[]> {
-  if (areaCache && Date.now() - areaCache.at < 10 * 60_000) return areaCache.areas;
-  const { data, error } = await admin.from('destinations').select('area');
+// Areas and their known places, from the destinations table (refreshed every 10 minutes).
+let areaCache: { places: Map<string, string[]>; at: number } | null = null;
+async function destinationsByArea(): Promise<Map<string, string[]>> {
+  if (areaCache && Date.now() - areaCache.at < 10 * 60_000) return areaCache.places;
+  const { data, error } = await admin.from('destinations').select('area, name');
   if (error) throw error;
-  const areas = [...new Set((data ?? []).map((r: { area: string }) => r.area))];
-  areaCache = { areas, at: Date.now() };
-  return areas;
+  const places = new Map<string, string[]>();
+  for (const r of (data ?? []) as { area: string; name: string }[]) {
+    places.set(r.area, [...(places.get(r.area) ?? []), r.name]);
+  }
+  areaCache = { places, at: Date.now() };
+  return places;
 }
 
 Deno.serve(async (req) => {
@@ -70,7 +74,8 @@ Deno.serve(async (req) => {
   } catch {
     return json(400, { error: 'invalid_json' });
   }
-  const v = validateRequest(body, await knownAreas());
+  const byArea = await destinationsByArea();
+  const v = validateRequest(body, [...byArea.keys()]);
   if (!v.ok) return json(400, { error: 'invalid_input', detail: v.error });
   const key = cacheKey(v.request);
 
@@ -102,7 +107,7 @@ Deno.serve(async (req) => {
   }
   const payload: Record<string, unknown> = {
     model: MODEL,
-    messages: buildMessages(v.request),
+    messages: buildMessages(v.request, byArea.get(v.request.area) ?? []),
     max_tokens: 500,
     stream: false,
   };

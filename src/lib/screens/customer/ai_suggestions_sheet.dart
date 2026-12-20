@@ -31,7 +31,7 @@ Future<String?> showAiSuggestionsSheet(
   );
 }
 
-class AiSuggestionsSheet extends StatelessWidget {
+class AiSuggestionsSheet extends StatefulWidget {
   const AiSuggestionsSheet({super.key, required this.area, required this.days, required this.groupSize});
   final String area;
   final int days;
@@ -39,11 +39,35 @@ class AiSuggestionsSheet extends StatelessWidget {
 
   static const disclaimer = 'AI-generated suggestions. Please verify details before travelling.';
 
+  /// Areas the AI accepts (the destinations table's areas, seed.sql); the caller's area is added if missing.
+  static const areas = ['Kuching', 'Samarahan', 'Bau', 'Lundu', 'Serian', 'Simunjan', 'Sri Aman'];
+
+  @override
+  State<AiSuggestionsSheet> createState() => _AiSuggestionsSheetState();
+}
+
+class _AiSuggestionsSheetState extends State<AiSuggestionsSheet> {
+  // Starts from the booking form's values; the tourist can adjust them here before asking (FR-AI-01 inputs).
+  late String area = widget.area;
+  late int days = widget.days;
+  late int groupSize = widget.groupSize;
+
+  @override
+  void didUpdateWidget(AiSuggestionsSheet old) {
+    super.didUpdateWidget(old);
+    if (old.area != widget.area || old.days != widget.days || old.groupSize != widget.groupSize) {
+      area = widget.area;
+      days = widget.days;
+      groupSize = widget.groupSize;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final p = context.watch<AiSuggestionsProvider>();
     final height = MediaQuery.sizeOf(context).height;
     void fetch() => p.fetch(area: area, days: days, groupSize: groupSize);
+    final areas = [if (!AiSuggestionsSheet.areas.contains(widget.area)) widget.area, ...AiSuggestionsSheet.areas];
     final showingAi = p.status == AiStatus.success;
     return Container(
       constraints: BoxConstraints(maxHeight: height * 0.88),
@@ -99,6 +123,48 @@ class AiSuggestionsSheet extends StatelessWidget {
                   Text(p.inputError!, style: AppText.caption(color: AppColors.pendingText)),
                 ],
                 const SizedBox(height: 16),
+                Text('Trip details', style: AppText.label()),
+                const SizedBox(height: 8),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SizedBox(
+                      child: DropdownButton<String>(
+                        key: const Key('ai-area'),
+                        value: area,
+                        isExpanded: true,
+                        underline: const SizedBox.shrink(),
+                        style: AppText.body(),
+                        items: [for (final a in areas) DropdownMenuItem(value: a, child: Text(a))],
+                        onChanged: p.isLoading ? null : (v) => setState(() => area = v ?? area),
+                      ),
+                    ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        _Stepper(
+                          keyPrefix: 'ai-days',
+                          value: days,
+                          unit: days == 1 ? 'day' : 'days',
+                          min: 1,
+                          max: 14,
+                          enabled: !p.isLoading,
+                          onChanged: (v) => setState(() => days = v),
+                        ),
+                        _Stepper(
+                          keyPrefix: 'ai-group',
+                          value: groupSize,
+                          unit: groupSize == 1 ? 'person' : 'people',
+                          min: 1,
+                          max: 18,
+                          enabled: !p.isLoading,
+                          onChanged: (v) => setState(() => groupSize = v),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
                 VanqButton(
                   label: p.isLoading ? 'Getting suggestions…' : 'Get suggestions',
                   onPressed: p.isLoading ? null : fetch,
@@ -142,7 +208,7 @@ class AiSuggestionsSheet extends StatelessWidget {
                     children: [
                       const Icon(Icons.info_outline_rounded, size: 16, color: AppColors.textSecondary),
                       const SizedBox(width: 8),
-                      Expanded(child: Text(disclaimer, style: AppText.caption())),
+                      Expanded(child: Text(AiSuggestionsSheet.disclaimer, style: AppText.caption())),
                     ],
                   ),
                 ),
@@ -205,8 +271,7 @@ class _AiPlaceCard extends StatelessWidget {
               shape: BoxShape.circle,
             ),
             alignment: Alignment.center,
-            child: Text('$number',
-                style: AppText.label(color: AppColors.brandPrimary)),
+            child: Text('$number', style: AppText.label(color: AppColors.brandPrimary)),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -215,11 +280,9 @@ class _AiPlaceCard extends StatelessWidget {
               children: [
                 Text(idea.name, style: AppText.headline()),
                 const SizedBox(height: 4),
-                Text(idea.category,
-                    style: AppText.caption(color: AppColors.brandPrimary)),
+                Text(idea.category, style: AppText.caption(color: AppColors.brandPrimary)),
                 const SizedBox(height: 4),
-                Text(idea.reason,
-                    style: AppText.body(color: AppColors.textSecondary)),
+                Text(idea.reason, style: AppText.body(color: AppColors.textSecondary)),
               ],
             ),
           ),
@@ -244,8 +307,7 @@ class _AiErrorBanner extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Icon(Icons.error_outline_rounded,
-              size: 18, color: AppColors.pendingText),
+          const Icon(Icons.error_outline_rounded, size: 18, color: AppColors.pendingText),
           const SizedBox(width: 10),
           Expanded(
             child: Text(message, style: AppText.caption(color: AppColors.pendingText)),
@@ -256,6 +318,48 @@ class _AiErrorBanner extends StatelessWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+/// Compact minus / value / plus control for days and group size.
+class _Stepper extends StatelessWidget {
+  const _Stepper({
+    required this.keyPrefix,
+    required this.value,
+    required this.unit,
+    required this.min,
+    required this.max,
+    required this.enabled,
+    required this.onChanged,
+  });
+  final String keyPrefix;
+  final int value;
+  final String unit;
+  final int min;
+  final int max;
+  final bool enabled;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        IconButton(
+          key: Key('$keyPrefix-minus'),
+          visualDensity: VisualDensity.compact,
+          icon: const Icon(Icons.remove_circle_outline_rounded, size: 20),
+          onPressed: enabled && value > min ? () => onChanged(value - 1) : null,
+        ),
+        Text('$value $unit', style: AppText.caption()),
+        IconButton(
+          key: Key('$keyPrefix-plus'),
+          visualDensity: VisualDensity.compact,
+          icon: const Icon(Icons.add_circle_outline_rounded, size: 20),
+          onPressed: enabled && value < max ? () => onChanged(value + 1) : null,
+        ),
+      ],
     );
   }
 }
