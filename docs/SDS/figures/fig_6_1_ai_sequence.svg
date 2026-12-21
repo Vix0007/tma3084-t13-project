@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="864" viewBox="0 0 1300 864" font-family="Segoe UI, Arial, sans-serif"><rect width="100%" height="100%" fill="#fff"/><defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#33475e"/></marker>
+<marker id="open" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path d="M0,0 L11,6 L0,12" fill="none" stroke="#33475e" stroke-width="1.3"/></marker>
+<marker id="tri" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path d="M0,0 L11,6 L0,12 z" fill="#fff" stroke="#33475e" stroke-width="1.2"/></marker>
+<marker id="dia" viewBox="0 0 14 10" refX="1" refY="5" markerWidth="14" markerHeight="10" orient="auto-start-reverse"><path d="M1,5 L7,1 L13,5 L7,9 z" fill="#33475e"/></marker>
+<marker id="one" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path d="M7,1 L7,11 M10,1 L10,11" stroke="#33475e" stroke-width="1.3" fill="none"/></marker>
+<marker id="many" viewBox="0 0 14 12" refX="13" refY="6" markerWidth="14" markerHeight="12" orient="auto-start-reverse"><path d="M13,1 L3,6 L13,11 M3,1 L3,11" stroke="#33475e" stroke-width="1.3" fill="none"/></marker>
+</defs>
+<rect x="6.0" y="14.0" width="128.0" height="40.0" rx="4" fill="#eaf1fb" stroke="#33475e" stroke-width="1.2"/>
+<text x="70.0" y="30.0" font-size="11" font-weight="bold" text-anchor="middle" fill="#12263f">Tourist</text>
+<polyline points="70.0,54.0 70.0,824.0" fill="none" stroke="#9aa7b6" stroke-width="1" stroke-dasharray="4,4"/>
+<rect x="151.0" y="14.0" width="128.0" height="40.0" rx="4" fill="#eaf1fb" stroke="#33475e" stroke-width="1.2"/>
+<text x="215.0" y="30.0" font-size="11" font-weight="bold" text-anchor="middle" fill="#12263f">AiSuggestionsSheet</text>
+<text x="215.0" y="44.0" font-size="11" font-weight="bold" text-anchor="middle" fill="#12263f">(UI-05)</text>
+<polyline points="215.0,54.0 215.0,824.0" fill="none" stroke="#9aa7b6" stroke-width="1" stroke-dasharray="4,4"/>
+<rect x="296.0" y="14.0" width="128.0" height="40.0" rx="4" fill="#eaf1fb" stroke="#33475e" stroke-width="1.2"/>
+<text x="360.0" y="30.0" font-size="11" font-weight="bold" text-anchor="middle" fill="#12263f">AiSuggestions</text>
+<text x="360.0" y="44.0" font-size="11" font-weight="bold" text-anchor="middle" fill="#12263f">Provider</text>
+<polyline points="360.0,54.0 360.0,824.0" fill="none" stroke="#9aa7b6" stroke-width="1" stroke-dasharray="4,4"/>
+<rect x="441.0" y="14.0" width="128.0" height="40.0" rx="4" fill="#f2eefa" stroke="#33475e" stroke-width="1.2"/>
+<text x="505.0" y="30.0" font-size="11" font-weight="bold" text-anchor="middle" fill="#12263f">SupabaseAi</text>
+<text x="505.0" y="44.0" font-size="11" font-weight="bold" text-anchor="middle" fill="#12263f">Service</text>
+<polyline points="505.0,54.0 505.0,824.0" fill="none" stroke="#9aa7b6" stroke-width="1" stroke-dasharray="4,4"/>
+<rect x="586.0" y="14.0" width="128.0" height="40.0" rx="4" fill="#f2eefa" stroke="#33475e" stroke-width="1.2"/>
+<text x="650.0" y="30.0" font-size="11" font-weight="bold" text-anchor="middle" fill="#12263f">Supabase</text>
+<text x="650.0" y="44.0" font-size="11" font-weight="bold" text-anchor="middle" fill="#12263f">(JWT check)</text>
+<polyline points="650.0,54.0 650.0,824.0" fill="none" stroke="#9aa7b6" stroke-width="1" stroke-dasharray="4,4"/>
+<rect x="731.0" y="14.0" width="128.0" height="40.0" rx="4" fill="#f2eefa" stroke="#33475e" stroke-width="1.2"/>
+<text x="795.0" y="30.0" font-size="11" font-weight="bold" text-anchor="middle" fill="#12263f">ai-proxy</text>
+<text x="795.0" y="44.0" font-size="11" font-weight="bold" text-anchor="middle" fill="#12263f">Edge Function</text>
+<polyline points="795.0,54.0 795.0,824.0" fill="none" stroke="#9aa7b6" stroke-width="1" stroke-dasharray="4,4"/>
+<rect x="876.0" y="14.0" width="128.0" height="40.0" rx="4" fill="#f2eefa" stroke="#33475e" stroke-width="1.2"/>
+<text x="940.0" y="30.0" font-size="11" font-weight="bold" text-anchor="middle" fill="#12263f">PostgreSQL</text>
+<text x="940.0" y="44.0" font-size="11" font-weight="bold" text-anchor="middle" fill="#12263f">(ai_cache, ai_usage)</text>
+<polyline points="940.0,54.0 940.0,824.0" fill="none" stroke="#9aa7b6" stroke-width="1" stroke-dasharray="4,4"/>
+<rect x="1021.0" y="14.0" width="128.0" height="40.0" rx="4" fill="#fdf3e6" stroke="#33475e" stroke-width="1.2"/>
+<text x="1085.0" y="30.0" font-size="11" font-weight="bold" text-anchor="middle" fill="#12263f">OpenCode Go</text>
+<text x="1085.0" y="44.0" font-size="11" font-weight="bold" text-anchor="middle" fill="#12263f">(DeepSeek V4.1 Flash)</text>
+<polyline points="1085.0,54.0 1085.0,824.0" fill="none" stroke="#9aa7b6" stroke-width="1" stroke-dasharray="4,4"/>
+<rect x="1166.0" y="14.0" width="128.0" height="40.0" rx="4" fill="#fdf3e6" stroke="#33475e" stroke-width="1.2"/>
+<text x="1230.0" y="30.0" font-size="11" font-weight="bold" text-anchor="middle" fill="#12263f">PlaceRepository</text>
+<polyline points="1230.0,54.0 1230.0,824.0" fill="none" stroke="#9aa7b6" stroke-width="1" stroke-dasharray="4,4"/>
+<polyline points="70.0,80.0 211.0,80.0" fill="none" stroke="#33475e" stroke-width="1.3" marker-end="url(#arrow)"/>
+<rect x="24.1" y="64.7" width="236.7" height="15.3" rx="2" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="142.5" y="75.0" font-size="10.3" font-weight="normal" text-anchor="middle" fill="#12263f">1. picks trip type, taps Get suggestions</text>
+<polyline points="215.0,112.0 356.0,112.0" fill="none" stroke="#33475e" stroke-width="1.3" marker-end="url(#arrow)"/>
+<rect x="235.5" y="96.7" width="104.1" height="15.3" rx="2" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="287.5" y="107.0" font-size="10.3" font-weight="normal" text-anchor="middle" fill="#12263f">2. fetch(request)</text>
+<polyline points="360.0,144.0 501.0,144.0" fill="none" stroke="#33475e" stroke-width="1.3" marker-end="url(#arrow)"/>
+<rect x="305.5" y="128.7" width="254.0" height="15.3" rx="2" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="432.5" y="139.0" font-size="10.3" font-weight="normal" text-anchor="middle" fill="#12263f">3. getPlaceSuggestions(r) [state = loading]</text>
+<polyline points="505.0,176.0 646.0,176.0" fill="none" stroke="#33475e" stroke-width="1.3" marker-end="url(#arrow)"/>
+<rect x="372.6" y="160.7" width="409.8" height="15.3" rx="2" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="577.5" y="171.0" font-size="10.3" font-weight="normal" text-anchor="middle" fill="#12263f">4. POST /functions/v1/ai-proxy {tripType, area, days, groupSize} + JWT</text>
+<polyline points="650.0,208.0 791.0,208.0" fill="none" stroke="#33475e" stroke-width="1.3" marker-end="url(#arrow)"/>
+<rect x="532.0" y="192.7" width="380.9" height="15.3" rx="2" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="722.5" y="203.0" font-size="10.3" font-weight="normal" text-anchor="middle" fill="#12263f">5. forward call; function runs auth.getUser(jwt) (401 if no user)</text>
+<polyline points="795.0,240.0 835.0,240.0 835.0,254.0 799.0,254.0" fill="none" stroke="#33475e" stroke-width="1.3" marker-end="url(#arrow)"/>
+<rect x="838.0" y="233.7" width="375.2" height="15.3" rx="2" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="841.0" y="244.0" font-size="10.3" font-weight="normal" text-anchor="start" fill="#12263f">6. validate input (trip type, known area, days 1–14, group 1–18)</text>
+<polyline points="795.0,274.0 936.0,274.0" fill="none" stroke="#33475e" stroke-width="1.3" marker-end="url(#arrow)"/>
+<rect x="697.2" y="258.7" width="340.5" height="15.3" rx="2" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="867.5" y="269.0" font-size="10.3" font-weight="normal" text-anchor="middle" fill="#12263f">7. select ai_cache where key = trip query and age &lt; 7 days</text>
+<text x="721.0" y="322.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#12263f">alt  [cache miss]</text>
+<polyline points="795.0,340.0 936.0,340.0" fill="none" stroke="#33475e" stroke-width="1.3" marker-end="url(#arrow)"/>
+<rect x="685.7" y="324.7" width="363.6" height="15.3" rx="2" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="867.5" y="335.0" font-size="10.3" font-weight="normal" text-anchor="middle" fill="#12263f">8. rpc consume_ai_quota(user): no row (limit 10 reached) → 429</text>
+<polyline points="795.0,372.0 1081.0,372.0" fill="none" stroke="#33475e" stroke-width="1.3" marker-end="url(#arrow)"/>
+<rect x="761.1" y="356.7" width="357.8" height="15.3" rx="2" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="940.0" y="367.0" font-size="10.3" font-weight="normal" text-anchor="middle" fill="#12263f">9. chat/completions, max_tokens 500, json_object, 6 s timeout</text>
+<polyline points="1085.0,404.0 799.0,404.0" fill="none" stroke="#33475e" stroke-width="1.3" stroke-dasharray="5,3" marker-end="url(#open)"/>
+<rect x="867.8" y="388.7" width="144.4" height="15.3" rx="2" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="940.0" y="399.0" font-size="10.3" font-weight="normal" text-anchor="middle" fill="#12263f">10. JSON with 3–5 places</text>
+<polyline points="795.0,436.0 835.0,436.0 835.0,450.0 799.0,450.0" fill="none" stroke="#33475e" stroke-width="1.3" marker-end="url(#arrow)"/>
+<rect x="838.0" y="429.7" width="375.2" height="15.3" rx="2" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="841.0" y="440.0" font-size="10.3" font-weight="normal" text-anchor="start" fill="#12263f">10a. validate JSON, trim reasons; on any failure refund_ai_quota</text>
+<polyline points="795.0,470.0 936.0,470.0" fill="none" stroke="#33475e" stroke-width="1.3" marker-end="url(#arrow)"/>
+<rect x="806.8" y="454.7" width="121.4" height="15.3" rx="2" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="867.5" y="465.0" font-size="10.3" font-weight="normal" text-anchor="middle" fill="#12263f">10b. upsert ai_cache</text>
+<rect x="715.0" y="308.0" width="545.0" height="184.0" rx="2" fill="none" stroke="#12263f" stroke-width="1.2"/>
+<polyline points="795.0,512.0 509.0,512.0" fill="none" stroke="#33475e" stroke-width="1.3" stroke-dasharray="5,3" marker-end="url(#open)"/>
+<rect x="523.0" y="496.7" width="254.0" height="15.3" rx="2" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="650.0" y="507.0" font-size="10.3" font-weight="normal" text-anchor="middle" fill="#12263f">11. 200 {places:[{name, category, reason}]}</text>
+<polyline points="505.0,544.0 545.0,544.0 545.0,558.0 509.0,558.0" fill="none" stroke="#33475e" stroke-width="1.3" marker-end="url(#arrow)"/>
+<rect x="548.0" y="537.7" width="265.6" height="15.3" rx="2" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="551.0" y="548.0" font-size="10.3" font-weight="normal" text-anchor="start" fill="#12263f">12. _parse(): 3–5 places with name and reason</text>
+<polyline points="505.0,578.0 364.0,578.0" fill="none" stroke="#33475e" stroke-width="1.3" stroke-dasharray="5,3" marker-end="url(#open)"/>
+<rect x="302.6" y="562.7" width="259.8" height="15.3" rx="2" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="432.5" y="573.0" font-size="10.3" font-weight="normal" text-anchor="middle" fill="#12263f">13. List&lt;PlaceSuggestion&gt;  [state = success]</text>
+<polyline points="360.0,610.0 219.0,610.0" fill="none" stroke="#33475e" stroke-width="1.3" stroke-dasharray="5,3" marker-end="url(#open)"/>
+<rect x="223.9" y="594.7" width="127.1" height="15.3" rx="2" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="287.5" y="605.0" font-size="10.3" font-weight="normal" text-anchor="middle" fill="#12263f">14. notifyListeners()</text>
+<text x="116.0" y="656.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#b23b3b">alt  [offline, 401, 429, 5xx, timeout or invalid reply]</text>
+<polyline points="505.0,686.0 364.0,686.0" fill="none" stroke="#33475e" stroke-width="1.3" stroke-dasharray="5,3" marker-end="url(#open)"/>
+<rect x="164.2" y="670.7" width="536.7" height="15.3" rx="2" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="432.5" y="681.0" font-size="10.3" font-weight="normal" text-anchor="middle" fill="#12263f">15. throws AiException (Offline / Quota / Timeout / Unavailable / BadResponse; Auth → login)</text>
+<polyline points="360.0,718.0 1226.0,718.0" fill="none" stroke="#33475e" stroke-width="1.3" marker-end="url(#arrow)"/>
+<rect x="607.4" y="702.7" width="375.2" height="15.3" rx="2" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="795.0" y="713.0" font-size="10.3" font-weight="normal" text-anchor="middle" fill="#12263f">16. getPopularPlaces()  (device copy of destinations.is_popular)</text>
+<polyline points="1230.0,750.0 364.0,750.0" fill="none" stroke="#33475e" stroke-width="1.3" stroke-dasharray="5,3" marker-end="url(#open)"/>
+<rect x="740.1" y="734.7" width="109.8" height="15.3" rx="2" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="795.0" y="745.0" font-size="10.3" font-weight="normal" text-anchor="middle" fill="#12263f">17. popular places</text>
+<polyline points="360.0,782.0 219.0,782.0" fill="none" stroke="#33475e" stroke-width="1.3" stroke-dasharray="5,3" marker-end="url(#open)"/>
+<rect x="88.4" y="766.7" width="398.2" height="15.3" rx="2" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="287.5" y="777.0" font-size="10.3" font-weight="normal" text-anchor="middle" fill="#12263f">18. banner + popular places; Retry hidden after 429  [state = error]</text>
+<rect x="110.0" y="642.0" width="1180.0" height="164.0" rx="2" fill="none" stroke="#b23b3b" stroke-width="1.2"/>
+<text x="20.0" y="846.0" font-size="11" font-weight="normal" text-anchor="start" fill="#5b6878">Steps 1–4 run on the phone, 5–10 in Supabase and OpenCode Go, 11–14 return to the screen. Steps 15–18 are the failure path (CI-08, AC5, AC6).</text>
+</svg>

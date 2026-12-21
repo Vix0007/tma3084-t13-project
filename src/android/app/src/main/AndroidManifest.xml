@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Needed in release builds too: VanQ talks to Supabase and the AI proxy. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="vanq"
         android:name="${applicationName}"

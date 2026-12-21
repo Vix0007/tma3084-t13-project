@@ -8,6 +8,7 @@ on:
 
 jobs:
   analyze_and_test:
+    name: Flutter analyze + tests
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -30,8 +31,63 @@ jobs:
       - name: Static analysis
         run: flutter analyze --no-fatal-infos
 
-      - name: Widget tests
-        run: flutter test
+      - name: Unit and widget tests (with coverage)
+        run: flutter test --coverage
 
-      - name: Web build
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v4
+        with:
+          name: lcov
+          path: src/coverage/lcov.info
+
+      # The app builds without Supabase settings (demo mode); the real build uses env/prod.json.
+      - name: Web build (compile check)
         run: flutter build web
+
+  database_tests:
+    name: Supabase pgTAP tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Start local Supabase (Docker) and apply migrations
+        run: supabase db start
+
+      - name: Run pgTAP tests (FR-20, FR-30, RLS, AI limit)
+        run: supabase test db
+
+  edge_function_tests:
+    name: ai-proxy logic tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Run ai-proxy logic tests
+        run: node --experimental-strip-types --test supabase/functions/ai-proxy/logic.test.ts
+
+  secret_scan:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_ENABLE_COMMENTS: false   # results go to the job summary; PR comments need extra token permissions
