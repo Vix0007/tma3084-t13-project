@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="560" viewBox="0 0 1080 560" font-family="Segoe UI, Arial, sans-serif"><rect width="100%" height="100%" fill="#fff"/><defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#33475e"/></marker>
+<marker id="open" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path d="M0,0 L11,6 L0,12" fill="none" stroke="#33475e" stroke-width="1.3"/></marker>
+<marker id="tri" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path d="M0,0 L11,6 L0,12 z" fill="#fff" stroke="#33475e" stroke-width="1.2"/></marker>
+<marker id="dia" viewBox="0 0 14 10" refX="1" refY="5" markerWidth="14" markerHeight="10" orient="auto-start-reverse"><path d="M1,5 L7,1 L13,5 L7,9 z" fill="#33475e"/></marker>
+<marker id="one" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path d="M7,1 L7,11 M10,1 L10,11" stroke="#33475e" stroke-width="1.3" fill="none"/></marker>
+<marker id="many" viewBox="0 0 14 12" refX="13" refY="6" markerWidth="14" markerHeight="12" orient="auto-start-reverse"><path d="M13,1 L3,6 L13,11 M3,1 L3,11" stroke="#33475e" stroke-width="1.3" fill="none"/></marker>
+</defs>
+<rect x="20.0" y="20.0" width="260.0" height="118.0" rx="2" fill="#fdf3e6" stroke="#33475e" stroke-width="1.2"/>
+<text x="150.0" y="36.0" font-size="10" font-weight="normal" text-anchor="middle" fill="#5b6878" font-style="italic">«value»</text>
+<text x="150.0" y="50.0" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#12263f">Money</text>
+<polyline points="20.0,56.0 280.0,56.0" fill="none" stroke="#33475e" stroke-width="1"/>
+<text x="27.0" y="72.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#24364d">+ sen: int   (RM × 100)</text>
+<polyline points="20.0,81.0 280.0,81.0" fill="none" stroke="#33475e" stroke-width="1"/>
+<text x="27.0" y="95.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#24364d">+ fromDb(num): Money</text>
+<text x="27.0" y="110.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#24364d">+ format(): String  (&#x27;RM 1,850.00&#x27;)</text>
+<text x="27.0" y="125.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#24364d">+ operator +, −, × int</text>
+<rect x="20.0" y="190.0" width="260.0" height="133.0" rx="2" fill="#fdf3e6" stroke="#33475e" stroke-width="1.2"/>
+<text x="150.0" y="206.0" font-size="10" font-weight="normal" text-anchor="middle" fill="#5b6878" font-style="italic">«model»</text>
+<text x="150.0" y="220.0" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#12263f">TripIncome / Deposit</text>
+<polyline points="20.0,226.0 280.0,226.0" fill="none" stroke="#33475e" stroke-width="1"/>
+<text x="27.0" y="242.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#24364d">+ bookingId: String</text>
+<text x="27.0" y="257.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#24364d">+ amount: Money</text>
+<text x="27.0" y="272.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#24364d">+ status / method (Deposit)</text>
+<text x="27.0" y="287.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#24364d">+ recordedAt: DateTime</text>
+<polyline points="20.0,296.0 280.0,296.0" fill="none" stroke="#33475e" stroke-width="1"/>
+<text x="27.0" y="310.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#24364d">+ fromJson(Map)</text>
+<rect x="20.0" y="380.0" width="260.0" height="133.0" rx="2" fill="#fdf3e6" stroke="#33475e" stroke-width="1.2"/>
+<text x="150.0" y="396.0" font-size="10" font-weight="normal" text-anchor="middle" fill="#5b6878" font-style="italic">«model»</text>
+<text x="150.0" y="410.0" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#12263f">SalaryLine / IncomeSummary</text>
+<polyline points="20.0,416.0 280.0,416.0" fill="none" stroke="#33475e" stroke-width="1"/>
+<text x="27.0" y="432.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#24364d">+ driverName, tripCount, rate</text>
+<text x="27.0" y="447.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#24364d">+ amount: Money</text>
+<text x="27.0" y="462.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#24364d">+ tripIncome, deposits,</text>
+<text x="27.0" y="477.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#24364d">  salaries, netRevenue: Money</text>
+<polyline points="20.0,486.0 280.0,486.0" fill="none" stroke="#33475e" stroke-width="1"/>
+<text x="27.0" y="500.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#24364d">+ fromJson(Map)</text>
+<rect x="330.0" y="20.0" width="360.0" height="178.0" rx="2" fill="#ffffff" stroke="#33475e" stroke-width="1.2"/>
+<text x="510.0" y="36.0" font-size="10" font-weight="normal" text-anchor="middle" fill="#5b6878" font-style="italic">«interface»</text>
+<text x="510.0" y="50.0" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#12263f">IFinanceRepository</text>
+<polyline points="330.0,56.0 690.0,56.0" fill="none" stroke="#33475e" stroke-width="1"/>
+<polyline points="330.0,81.0 690.0,81.0" fill="none" stroke="#33475e" stroke-width="1"/>
+<text x="337.0" y="95.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#24364d">+ summary(month): Future&lt;IncomeSummary&gt;</text>
+<text x="337.0" y="110.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#24364d">+ ledger(month): Future&lt;List&lt;TripIncome&gt;&gt;</text>
+<text x="337.0" y="125.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#24364d">+ recordDeposit(bookingId, amount, method)</text>
+<text x="337.0" y="140.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#24364d">+ recordTripIncome(bookingId, amount)</text>
+<text x="337.0" y="155.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#24364d">+ previewSalaries(month): Future&lt;List&lt;SalaryLine&gt;&gt;</text>
+<text x="337.0" y="170.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#24364d">+ saveSalaries(month): Future&lt;void&gt;</text>
+<text x="337.0" y="185.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#24364d">+ myEarnings(month): Future&lt;DriverEarnings&gt;</text>
+<rect x="330.0" y="330.0" width="360.0" height="119.0" rx="2" fill="#fdf3e6" stroke="#33475e" stroke-width="1.2"/>
+<text x="510.0" y="346.0" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#12263f">SupabaseFinanceRepository</text>
+<polyline points="330.0,352.0 690.0,352.0" fill="none" stroke="#33475e" stroke-width="1"/>
+<text x="337.0" y="368.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#24364d">- client: SupabaseClient</text>
+<polyline points="330.0,377.0 690.0,377.0" fill="none" stroke="#33475e" stroke-width="1"/>
+<text x="337.0" y="391.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#24364d">  rpc(&#x27;record_deposit&#x27;), rpc(&#x27;record_trip_income&#x27;)</text>
+<text x="337.0" y="406.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#24364d">  rpc(&#x27;calculate_salaries&#x27;), rpc(&#x27;save_salary_records&#x27;)</text>
+<text x="337.0" y="421.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#24364d">  select v_income_summary, salary_records</text>
+<text x="337.0" y="436.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#24364d">- _map(PostgrestException): FinanceFailure</text>
+<rect x="750.0" y="20.0" width="310.0" height="163.0" rx="2" fill="#eef7ee" stroke="#33475e" stroke-width="1.2"/>
+<text x="905.0" y="36.0" font-size="10" font-weight="normal" text-anchor="middle" fill="#5b6878" font-style="italic">«ChangeNotifier»</text>
+<text x="905.0" y="50.0" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#12263f">FinanceProvider (Admin)</text>
+<polyline points="750.0,56.0 1060.0,56.0" fill="none" stroke="#33475e" stroke-width="1"/>
+<text x="757.0" y="72.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#24364d">+ month: YearMonth</text>
+<text x="757.0" y="87.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#24364d">+ summary, ledger, salaryLines</text>
+<text x="757.0" y="102.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#24364d">+ isLoading, errorMessage</text>
+<polyline points="750.0,111.0 1060.0,111.0" fill="none" stroke="#33475e" stroke-width="1"/>
+<text x="757.0" y="125.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#24364d">+ selectMonth(m)</text>
+<text x="757.0" y="140.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#24364d">+ markDepositReceived(...)</text>
+<text x="757.0" y="155.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#24364d">+ recordIncome(...)</text>
+<text x="757.0" y="170.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#24364d">+ saveSalaries()</text>
+<rect x="750.0" y="260.0" width="310.0" height="118.0" rx="2" fill="#eef7ee" stroke="#33475e" stroke-width="1.2"/>
+<text x="905.0" y="276.0" font-size="10" font-weight="normal" text-anchor="middle" fill="#5b6878" font-style="italic">«ChangeNotifier»</text>
+<text x="905.0" y="290.0" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#12263f">EarningsProvider (Driver)</text>
+<polyline points="750.0,296.0 1060.0,296.0" fill="none" stroke="#33475e" stroke-width="1"/>
+<text x="757.0" y="312.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#24364d">+ month: YearMonth</text>
+<text x="757.0" y="327.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#24364d">+ earnings: DriverEarnings?</text>
+<polyline points="750.0,336.0 1060.0,336.0" fill="none" stroke="#33475e" stroke-width="1"/>
+<text x="757.0" y="350.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#24364d">+ selectMonth(m)</text>
+<text x="757.0" y="365.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#24364d">+ refresh()</text>
+<rect x="750.0" y="430.0" width="310.0" height="74.0" rx="2" fill="#eaf1fb" stroke="#33475e" stroke-width="1.2"/>
+<text x="905.0" y="446.0" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#12263f">IncomeSalaryScreen (UI-10) / Earnings tab (UI-07)</text>
+<polyline points="750.0,452.0 1060.0,452.0" fill="none" stroke="#33475e" stroke-width="1"/>
+<polyline points="750.0,477.0 1060.0,477.0" fill="none" stroke="#33475e" stroke-width="1"/>
+<text x="757.0" y="491.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#24364d">+ build(context): Widget</text>
+<polyline points="510.0,330.0 510.0,198.0" fill="none" stroke="#33475e" stroke-width="1.3" stroke-dasharray="6,4" marker-end="url(#tri)"/>
+<rect x="479.0" y="306.0" width="62.0" height="15.0" rx="2" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="510.0" y="316.0" font-size="10" font-weight="normal" text-anchor="middle" fill="#5b6878">implements</text>
+<polyline points="750.0,101.5 690.0,90.0" fill="none" stroke="#33475e" stroke-width="1.3" marker-end="url(#open)"/>
+<rect x="705.8" y="74.0" width="28.4" height="15.0" rx="2" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="720.0" y="84.0" font-size="10" font-weight="normal" text-anchor="middle" fill="#5b6878">uses</text>
+<polyline points="750.0,300.0 700.0,300.0 700.0,180.0 690.0,180.0" fill="none" stroke="#33475e" stroke-width="1.3" marker-end="url(#open)"/>
+<polyline points="330.0,150.0 305.0,150.0 305.0,250.0 280.0,250.0" fill="none" stroke="#33475e" stroke-width="1.3" stroke-dasharray="4,3" marker-end="url(#open)"/>
+<rect x="282.4" y="190.0" width="45.2" height="15.0" rx="2" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="305.0" y="200.0" font-size="10" font-weight="normal" text-anchor="middle" fill="#5b6878">returns</text>
+<polyline points="330.0,70.0 280.0,70.0" fill="none" stroke="#33475e" stroke-width="1.3" stroke-dasharray="4,3" marker-end="url(#open)"/>
+<polyline points="330.0,175.0 316.0,175.0 316.0,450.0 280.0,450.0" fill="none" stroke="#33475e" stroke-width="1.3" stroke-dasharray="4,3" marker-end="url(#open)"/>
+<polyline points="905.0,430.0 905.0,370.0" fill="none" stroke="#33475e" stroke-width="1.3" marker-end="url(#open)"/>
+<rect x="882.4" y="395.0" width="45.2" height="15.0" rx="2" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="905.0" y="405.0" font-size="10" font-weight="normal" text-anchor="middle" fill="#5b6878">watches</text>
+<text x="20.0" y="548.0" font-size="11" font-weight="normal" text-anchor="start" fill="#5b6878">Money is held as integer sen in Dart and numeric(10,2) in PostgreSQL, so salary totals are exact (FR-30 AC1). All totals are computed in SQL.</text>
+</svg>

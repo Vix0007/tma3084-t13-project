@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="500" viewBox="0 0 1060 500" font-family="Segoe UI, Arial, sans-serif"><rect width="100%" height="100%" fill="#fff"/><defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#33475e"/></marker>
+<marker id="open" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path d="M0,0 L11,6 L0,12" fill="none" stroke="#33475e" stroke-width="1.3"/></marker>
+<marker id="tri" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path d="M0,0 L11,6 L0,12 z" fill="#fff" stroke="#33475e" stroke-width="1.2"/></marker>
+<marker id="dia" viewBox="0 0 14 10" refX="1" refY="5" markerWidth="14" markerHeight="10" orient="auto-start-reverse"><path d="M1,5 L7,1 L13,5 L7,9 z" fill="#33475e"/></marker>
+<marker id="one" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path d="M7,1 L7,11 M10,1 L10,11" stroke="#33475e" stroke-width="1.3" fill="none"/></marker>
+<marker id="many" viewBox="0 0 14 12" refX="13" refY="6" markerWidth="14" markerHeight="12" orient="auto-start-reverse"><path d="M13,1 L3,6 L13,11 M3,1 L3,11" stroke="#33475e" stroke-width="1.3" fill="none"/></marker>
+</defs>
+<rect x="20.0" y="20.0" width="270.0" height="118.0" rx="2" fill="#fdf3e6" stroke="#33475e" stroke-width="1.2"/>
+<text x="155.0" y="36.0" font-size="10" font-weight="normal" text-anchor="middle" fill="#5b6878" font-style="italic">«model»</text>
+<text x="155.0" y="50.0" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#12263f">AssignmentOptions</text>
+<polyline points="20.0,56.0 290.0,56.0" fill="none" stroke="#33475e" stroke-width="1"/>
+<text x="27.0" y="72.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#24364d">+ booking: BookingSummary</text>
+<text x="27.0" y="87.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#24364d">+ vans: List&lt;VanOption&gt;</text>
+<text x="27.0" y="102.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#24364d">+ drivers: List&lt;DriverOption&gt;</text>
+<polyline points="20.0,111.0 290.0,111.0" fill="none" stroke="#33475e" stroke-width="1"/>
+<text x="27.0" y="125.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#24364d">+ fromJson(Map): AssignmentOptions</text>
+<rect x="20.0" y="210.0" width="270.0" height="133.0" rx="2" fill="#fdf3e6" stroke="#33475e" stroke-width="1.2"/>
+<text x="155.0" y="226.0" font-size="10" font-weight="normal" text-anchor="middle" fill="#5b6878" font-style="italic">«model»</text>
+<text x="155.0" y="240.0" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#12263f">VanOption / DriverOption</text>
+<polyline points="20.0,246.0 290.0,246.0" fill="none" stroke="#33475e" stroke-width="1"/>
+<text x="27.0" y="262.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#24364d">+ id: String</text>
+<text x="27.0" y="277.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#24364d">+ label: String</text>
+<text x="27.0" y="292.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#24364d">+ isFree: bool</text>
+<text x="27.0" y="307.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#24364d">+ clashRef: String?  (e.g. VQ-2026-0012)</text>
+<polyline points="20.0,316.0 290.0,316.0" fill="none" stroke="#33475e" stroke-width="1"/>
+<text x="27.0" y="330.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#24364d">+ fromJson(Map)</text>
+<rect x="350.0" y="20.0" width="340.0" height="118.0" rx="2" fill="#ffffff" stroke="#33475e" stroke-width="1.2"/>
+<text x="520.0" y="36.0" font-size="10" font-weight="normal" text-anchor="middle" fill="#5b6878" font-style="italic">«interface»</text>
+<text x="520.0" y="50.0" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#12263f">IAssignmentRepository</text>
+<polyline points="350.0,56.0 690.0,56.0" fill="none" stroke="#33475e" stroke-width="1"/>
+<polyline points="350.0,81.0 690.0,81.0" fill="none" stroke="#33475e" stroke-width="1"/>
+<text x="357.0" y="95.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#24364d">+ loadOptions(bookingId): Future&lt;AssignmentOptions&gt;</text>
+<text x="357.0" y="110.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#24364d">+ assign(bookingId, vanId, driverId?):</text>
+<text x="357.0" y="125.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#24364d">      Future&lt;BookingSummary&gt;</text>
+<rect x="350.0" y="230.0" width="340.0" height="164.0" rx="2" fill="#fdf3e6" stroke="#33475e" stroke-width="1.2"/>
+<text x="520.0" y="246.0" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#12263f">SupabaseAssignmentRepository</text>
+<polyline points="350.0,252.0 690.0,252.0" fill="none" stroke="#33475e" stroke-width="1"/>
+<text x="357.0" y="268.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#24364d">- client: SupabaseClient</text>
+<polyline points="350.0,277.0 690.0,277.0" fill="none" stroke="#33475e" stroke-width="1"/>
+<text x="357.0" y="291.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#24364d">  rpc(&#x27;get_assignment_options&#x27;)</text>
+<text x="357.0" y="306.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#24364d">  rpc(&#x27;assign_booking&#x27;)</text>
+<text x="357.0" y="321.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#24364d">- _map(PostgrestException)</text>
+<text x="357.0" y="336.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#24364d">    23P01 → ClashException(van | driver)</text>
+<text x="357.0" y="351.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#24364d">    42501 → NotAuthorisedException</text>
+<text x="357.0" y="366.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#24364d">    VQ001 → NoDriverAvailableException</text>
+<text x="357.0" y="381.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#24364d">    VQ002 → BookingNotAssignableException</text>
+<rect x="750.0" y="20.0" width="290.0" height="178.0" rx="2" fill="#eef7ee" stroke="#33475e" stroke-width="1.2"/>
+<text x="895.0" y="36.0" font-size="10" font-weight="normal" text-anchor="middle" fill="#5b6878" font-style="italic">«ChangeNotifier»</text>
+<text x="895.0" y="50.0" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#12263f">AssignmentProvider</text>
+<polyline points="750.0,56.0 1040.0,56.0" fill="none" stroke="#33475e" stroke-width="1"/>
+<text x="757.0" y="72.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#24364d">+ options: AssignmentOptions?</text>
+<text x="757.0" y="87.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#24364d">+ selectedVanId, selectedDriverId</text>
+<text x="757.0" y="102.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#24364d">+ isSaving: bool</text>
+<text x="757.0" y="117.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#24364d">+ errorMessage: String?</text>
+<polyline points="750.0,126.0 1040.0,126.0" fill="none" stroke="#33475e" stroke-width="1"/>
+<text x="757.0" y="140.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#24364d">+ load(bookingId)</text>
+<text x="757.0" y="155.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#24364d">+ selectVan(id) / selectDriver(id)</text>
+<text x="757.0" y="170.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#24364d">+ canConfirm: bool</text>
+<text x="757.0" y="185.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#24364d">+ confirm()</text>
+<rect x="750.0" y="300.0" width="290.0" height="103.0" rx="2" fill="#eaf1fb" stroke="#33475e" stroke-width="1.2"/>
+<text x="895.0" y="316.0" font-size="10" font-weight="normal" text-anchor="middle" fill="#5b6878" font-style="italic">«screen UI-09»</text>
+<text x="895.0" y="330.0" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#12263f">AssignVanDriverScreen</text>
+<polyline points="750.0,336.0 1040.0,336.0" fill="none" stroke="#33475e" stroke-width="1"/>
+<text x="757.0" y="352.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#24364d">+ bookingId: String</text>
+<polyline points="750.0,361.0 1040.0,361.0" fill="none" stroke="#33475e" stroke-width="1"/>
+<text x="757.0" y="375.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#24364d">+ build(context): Widget</text>
+<text x="757.0" y="390.0" font-size="10.5" font-weight="normal" text-anchor="start" fill="#24364d">  busy items disabled with reason</text>
+<polyline points="520.0,230.0 520.0,138.0" fill="none" stroke="#33475e" stroke-width="1.3" stroke-dasharray="6,4" marker-end="url(#tri)"/>
+<rect x="489.0" y="205.0" width="62.0" height="15.0" rx="2" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="520.0" y="215.0" font-size="10" font-weight="normal" text-anchor="middle" fill="#5b6878">implements</text>
+<polyline points="750.0,109.0 690.0,79.0" fill="none" stroke="#33475e" stroke-width="1.3" marker-end="url(#open)"/>
+<rect x="705.8" y="60.0" width="28.4" height="15.0" rx="2" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="720.0" y="70.0" font-size="10" font-weight="normal" text-anchor="middle" fill="#5b6878">uses</text>
+<polyline points="350.0,79.0 290.0,79.0" fill="none" stroke="#33475e" stroke-width="1.3" stroke-dasharray="4,3" marker-end="url(#open)"/>
+<rect x="297.4" y="50.0" width="45.2" height="15.0" rx="2" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="320.0" y="60.0" font-size="10" font-weight="normal" text-anchor="middle" fill="#5b6878">returns</text>
+<polyline points="155.0,138.0 155.0,210.0" fill="none" stroke="#33475e" stroke-width="1.3" marker-end="url(#open)"/>
+<polyline points="895.0,300.0 895.0,198.0" fill="none" stroke="#33475e" stroke-width="1.3" marker-end="url(#open)"/>
+<rect x="872.4" y="275.0" width="45.2" height="15.0" rx="2" fill="#ffffff" stroke="none" stroke-width="0"/>
+<text x="895.0" y="285.0" font-size="10" font-weight="normal" text-anchor="middle" fill="#5b6878">watches</text>
+<text x="20.0" y="470.0" font-size="11" font-weight="normal" text-anchor="start" fill="#5b6878">Overlap is never decided in Dart: get_assignment_options only marks options, and assign_booking relies on the exclusion constraints (BR-01, BR-02).</text>
+</svg>
