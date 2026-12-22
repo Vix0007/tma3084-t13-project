@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/app_services.dart';
 import '../../main.dart';
+import '../../models/app_user.dart';
 import '../../providers/auth_provider.dart';
 import '../../theme/app_text.dart';
 import '../../widgets/vanq_widgets.dart';
@@ -24,6 +25,37 @@ class ProfileData {
 
   /// (title, value) pairs for the Menu Rows.
   final List<(String, String)> settings;
+
+  /// The signed-in user's own name and contact, keeping this role's label and menu.
+  ProfileData forUser(AppUser user) {
+    final shownName = user.fullName.trim().isEmpty ? user.email : user.fullName.trim();
+    final phone = user.phone?.trim() ?? '';
+    return ProfileData(
+      initials: initialsOf(shownName),
+      name: shownName,
+      contact: phone.isEmpty ? user.email : '${user.email} · $phone',
+      role: role,
+      settings: settings,
+    );
+  }
+}
+
+/// The signed-in user's name for greetings and avatars; [sample] is kept in demo mode (no sign-in).
+String signedInName(BuildContext context, {required String sample}) {
+  final user = context.watch<AuthProvider?>()?.user;
+  if (user == null) return sample;
+  return user.fullName.trim().isEmpty ? user.email : user.fullName.trim();
+}
+
+/// First letters of the first two words, e.g. "Rahman bin Ali" -> "RB", "Rahman" -> "RA".
+String initialsOf(String name) {
+  final words = name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
+  if (words.isEmpty) return '?';
+  if (words.length == 1) {
+    final w = words.first;
+    return (w.length >= 2 ? w.substring(0, 2) : w).toUpperCase();
+  }
+  return (words[0][0] + words[1][0]).toUpperCase();
 }
 
 const customerProfile = ProfileData(
@@ -66,6 +98,8 @@ const adminProfile = ProfileData(
 );
 
 /// Profile – Customer / Driver / Admin.
+/// [data] is the role's design content; when someone is signed in, their own name and contact replace
+/// the sample person (demo mode has no AuthProvider and keeps the sample).
 /// [showBack] is true for Admin (opened from the dashboard avatar).
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key, required this.data, this.showBack = false});
@@ -74,6 +108,8 @@ class ProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final user = context.watch<AuthProvider?>()?.user;
+    final data = user == null ? this.data : this.data.forUser(user);
     final body = ScreenScroll(
       bottomSpace: showBack ? 40 : 120,
       children: [
