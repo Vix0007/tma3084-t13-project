@@ -5,8 +5,12 @@ import '../repositories/auth_repository.dart';
 import '../repositories/demo_repositories.dart';
 import '../repositories/finance_repository.dart';
 import '../repositories/place_repository.dart';
+import '../repositories/demo_reservation_repository.dart';
+import '../repositories/reservation_repository.dart';
 import '../repositories/trip_repository.dart';
 import '../services/ai_service.dart';
+import '../services/file_picker_service.dart';
+import '../services/image_compressor.dart';
 
 /// One place that decides which implementation each interface gets (Supabase or demo).
 class AppServices {
@@ -17,7 +21,12 @@ class AppServices {
     required this.ai,
     required this.places,
     required this.trips,
-  });
+    IReservationRepository? reservation,
+    FilePickerService? filePicker,
+    ImageCompressor? compressor,
+  })  : reservation = reservation ?? DemoReservationRepository(),
+        filePicker = filePicker ?? DemoFilePickerService(),
+        compressor = compressor ?? NoImageCompressor();
 
   /// Null in demo mode (the prototype's role buttons are used instead of real sign-in).
   final IAuthRepository? auth;
@@ -26,6 +35,11 @@ class AppServices {
   final AiService ai;
   final PlaceRepository places;
   final ITripRepository trips;
+
+  /// FR-01 to FR-03 and UI-06 (Izzat). Optional in the constructor so the other test set-ups stay unchanged.
+  final IReservationRepository reservation;
+  final FilePickerService filePicker;
+  final ImageCompressor compressor;
 
   bool get isDemo => auth == null;
 
@@ -44,6 +58,9 @@ class AppServices {
         ai: SupabaseAiService.fromClient(client),
         places: SupabasePlaceRepository(client),
         trips: SupabaseTripRepository(client),
+        reservation: SupabaseReservationRepository(client),
+        filePicker: DeviceFilePickerService(),
+        compressor: DeviceImageCompressor(),
       );
 
   /// Set in main(); demo by default so widget tests need no setup.

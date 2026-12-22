@@ -102,6 +102,7 @@ class BookingInfo {
     required this.destination,
     required this.note,
     required this.status,
+    this.alert = false,
   });
 
   final String title;
@@ -110,6 +111,9 @@ class BookingInfo {
   final String destination;
   final String note;
   final BookingStatus status;
+
+  /// Red note: something the customer must do, or a cancelled booking.
+  final bool alert;
 }
 
 const customerCurrentBookings = <BookingInfo>[
@@ -127,7 +131,8 @@ const customerCurrentBookings = <BookingInfo>[
     dates: '20 Dec, 8:00 AM → 21 Dec, 5:00 PM',
     destination: 'Santubong · With driver',
     note: 'Action needed: upload your IC again (photo is blurry)',
-    status: BookingStatus.cancelled, // used for the red "action needed" note
+    status: BookingStatus.pending,
+    alert: true, // red "action needed" note; the booking itself is still Pending
   ),
   BookingInfo(
     title: 'Toyota Hiace 2024',
