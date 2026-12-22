@@ -40,6 +40,13 @@ class ProfileData {
   }
 }
 
+/// The signed-in user's name for greetings and avatars; [sample] is kept in demo mode (no sign-in).
+String signedInName(BuildContext context, {required String sample}) {
+  final user = context.watch<AuthProvider?>()?.user;
+  if (user == null) return sample;
+  return user.fullName.trim().isEmpty ? user.email : user.fullName.trim();
+}
+
 /// First letters of the first two words, e.g. "Rahman bin Ali" -> "RB", "Rahman" -> "RA".
 String initialsOf(String name) {
   final words = name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();

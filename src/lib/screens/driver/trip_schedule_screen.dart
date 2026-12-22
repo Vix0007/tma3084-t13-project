@@ -4,6 +4,7 @@ import '../../data/sample_data.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text.dart';
 import '../../widgets/vanq_widgets.dart';
+import '../shared/profile_screen.dart';
 
 /// UI-07 Trip schedule (+ "ongoing" state after Start trip).
 class TripScheduleScreen extends StatefulWidget {
@@ -63,7 +64,7 @@ class _TripScheduleScreenState extends State<TripScheduleScreen> {
 
     return ScreenScroll(
       children: [
-        const PageHeader(overline: 'Hi, Ahmad', title: 'My trips'),
+        PageHeader(overline: 'Hi, ${signedInName(context, sample: 'Ahmad')}', title: 'My trips'),
         ChipGroup(
           options: const ['Upcoming', 'Completed'],
           selected: _filter,

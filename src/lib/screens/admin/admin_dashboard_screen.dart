@@ -19,7 +19,7 @@ class AdminDashboardScreen extends StatelessWidget {
           overline: 'Van Sewa Samariang',
           title: 'Dashboard',
           trailing: InitialsAvatar(
-            'SB',
+            initialsOf(signedInName(context, sample: adminProfile.name)),
             size: 44,
             onTap: () => push(
                 context, const ProfileScreen(data: adminProfile, showBack: true)),

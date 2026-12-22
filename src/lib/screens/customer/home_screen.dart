@@ -4,6 +4,7 @@ import '../../data/sample_data.dart';
 import '../../main.dart';
 import '../../theme/app_text.dart';
 import '../../widgets/vanq_widgets.dart';
+import '../shared/profile_screen.dart';
 import 'booking_form_screen.dart';
 
 /// UI-02 Home – search card + available vans.
@@ -39,7 +40,8 @@ class _HomeScreenState extends State<HomeScreen> {
     final free = vans.where((v) => v.state == VanState.available).length;
     return ScreenScroll(
       children: [
-        PageHeader(overline: '$_greeting, Izzat', title: 'Where to next?'),
+        PageHeader(
+            overline: '$_greeting, ${signedInName(context, sample: 'Izzat')}', title: 'Where to next?'),
         SurfaceCard(
           child: Column(
             children: [
