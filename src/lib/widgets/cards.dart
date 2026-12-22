@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../core/money.dart' show shortMytDate;
 import '../data/sample_data.dart';
+import '../models/trip.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text.dart';
 import 'buttons.dart';
@@ -717,11 +719,13 @@ class SelectRow extends StatelessWidget {
   }
 }
 
-/// "Trip Card" – driver trip with Start / End trip action.
+/// "Trip Card" – driver trip with Start / End trip action (FR-21).
 class TripCard extends StatelessWidget {
-  const TripCard({super.key, required this.trip, required this.onAction});
-  final DriverTrip trip;
+  const TripCard({super.key, required this.trip, required this.now, required this.onAction, this.busy = false});
+  final Trip trip;
+  final DateTime now;
   final VoidCallback onAction;
+  final bool busy;
 
   @override
   Widget build(BuildContext context) {
@@ -735,14 +739,20 @@ class TripCard extends StatelessWidget {
       action = null;
     } else if (ongoing) {
       label = 'End trip';
-      action = onAction;
-    } else if (trip.canStart) {
+      action = busy ? null : onAction;
+    } else if (trip.canStart(now)) {
       label = 'Start trip';
-      action = onAction;
+      action = busy ? null : onAction;
     } else {
-      label = 'Starts on ${trip.startsOn}';
+      label = 'Starts on ${shortMytDate(trip.startAt)}';
       action = null;
     }
+
+    final who = [
+      if (trip.customerName != null && trip.customerName!.isNotEmpty) trip.customerName!,
+      '${trip.groupSize} people',
+      if (trip.customerPhone != null && trip.customerPhone!.isNotEmpty) trip.customerPhone!,
+    ].join(' · ');
 
     return SurfaceCard(
       child: Column(
@@ -755,7 +765,7 @@ class TripCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(trip.title, style: AppText.headline()),
+                    Text(trip.destination, style: AppText.headline()),
                     const SizedBox(height: 2),
                     Text(trip.ref, style: AppText.caption()),
                   ],
@@ -766,15 +776,14 @@ class TripCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          IconLine(Icons.calendar_today_outlined, trip.dates,
+          IconLine(Icons.calendar_today_outlined, '${mytDateTime(trip.startAt)} → ${mytDateTime(trip.endAt)}',
               svg: 'assets/icons/calendar_small.svg'),
           const SizedBox(height: 8),
-          IconLine(Icons.airport_shuttle_outlined, trip.van),
+          IconLine(Icons.airport_shuttle_outlined, '${trip.vanModel} · ${trip.vanPlate}'),
           const SizedBox(height: 8),
-          IconLine(Icons.person_outline_rounded, trip.customer),
+          IconLine(Icons.person_outline_rounded, who),
           const SizedBox(height: 8),
-          IconLine(Icons.location_on_outlined, trip.pickup,
-              svg: 'assets/icons/pin.svg'),
+          IconLine(Icons.location_on_outlined, 'Pickup: ${trip.pickup}', svg: 'assets/icons/pin.svg'),
           const SizedBox(height: 12),
           VanqButton(label: label, onPressed: action),
         ],

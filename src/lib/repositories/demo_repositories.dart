@@ -9,6 +9,8 @@ import '../services/ai_service.dart';
 import 'assignment_repository.dart';
 import 'finance_repository.dart';
 import 'place_repository.dart';
+import 'trip_repository.dart';
+import '../models/trip.dart';
 
 /// Demo mode (no Supabase settings): the prototype's sample data behind the real interfaces,
 /// so the app, CI build and widget tests run without a backend.
@@ -116,4 +118,28 @@ class DemoAiService implements AiService {
 class DemoPlaceRepository implements PlaceRepository {
   @override
   Future<List<PlaceSuggestion>> getPopularPlaces() async => builtInPopularPlaces;
+}
+
+class DemoTripRepository implements ITripRepository {
+  final List<Trip> _trips = [
+    Trip(
+      bookingId: 'demo-t1', ref: 'VQ-2026-0009', status: BookingStatus.confirmed,
+      startAt: DateTime.utc(2026, 11, 28, 1), endAt: DateTime.utc(2026, 11, 29, 10), groupSize: 8,
+      pickup: 'Van Sewa Samariang base', destination: 'Semenggoh Nature Reserve',
+      vanModel: 'Toyota Hiace 2024', vanPlate: 'QSC 2468', customerName: 'Muhammad Izzat', customerPhone: '012-345 6789',
+    ),
+    Trip(
+      bookingId: 'demo-t2', ref: 'VQ-2026-0014', status: BookingStatus.confirmed,
+      startAt: DateTime.now().toUtc().add(const Duration(days: 5)),
+      endAt: DateTime.now().toUtc().add(const Duration(days: 5, hours: 10)), groupSize: 10,
+      pickup: 'Kuching Waterfront Hotel', destination: 'Kuching City tour',
+      vanModel: 'Foton View CS2 2024', vanPlate: 'QSB 5678', customerName: 'Lee Wei Ming', customerPhone: '016-889 0021',
+    ),
+  ];
+
+  @override
+  Future<List<Trip>> myTrips() async => _trips;
+
+  @override
+  Future<void> updateStatus(String bookingId, BookingStatus next) async {}
 }

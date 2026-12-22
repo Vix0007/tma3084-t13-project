@@ -169,52 +169,6 @@ const adminReviewBookings = <BookingInfo>[
   ),
 ];
 
-class DriverTrip {
-  DriverTrip({
-    required this.title,
-    required this.ref,
-    required this.dates,
-    required this.van,
-    required this.customer,
-    required this.pickup,
-    required this.startsOn,
-    this.canStart = false,
-    this.status = BookingStatus.confirmed,
-  });
-
-  final String title;
-  final String ref;
-  final String dates;
-  final String van;
-  final String customer;
-  final String pickup;
-  final String startsOn;
-  final bool canStart;
-  BookingStatus status;
-}
-
-List<DriverTrip> buildDriverTrips() => [
-      DriverTrip(
-        title: 'Semenggoh Nature Reserve',
-        ref: 'VQ-2026-0009',
-        dates: '28 Nov, 9:00 AM → 29 Nov, 6:00 PM',
-        van: 'Toyota Hiace 2024 · QSC 2468',
-        customer: 'Muhammad Izzat · 8 people · 012-345 6789',
-        pickup: 'Pickup: Van Sewa Samariang base',
-        startsOn: '28 Nov',
-        canStart: true,
-      ),
-      DriverTrip(
-        title: 'Kuching City tour',
-        ref: 'VQ-2026-0014',
-        dates: '15 Dec, 8:00 AM → 15 Dec, 6:00 PM',
-        van: 'Foton View CS2 2024 · QSB 5678',
-        customer: 'Lee Wei Ming · 10 people · 016-889 0021',
-        pickup: 'Pickup: Kuching Waterfront Hotel',
-        startsOn: '15 Dec',
-      ),
-    ];
-
 class LedgerEntry {
   const LedgerEntry(this.title, this.subtitle, this.amount);
   final String title;
