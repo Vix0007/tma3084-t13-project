@@ -137,6 +137,8 @@ class UploadSummaryScreen extends StatelessWidget {
                       InfoRow('Pickup', p.pickup),
                       InfoRow('Group size', '${p.searchedGroup} people'),
                       const HDivider(),
+                      InfoRow('Van rental · ${period.days} ${period.days == 1 ? 'day' : 'days'}', p.vanCharge.format()),
+                      InfoRow('Driver fee', p.driverFee.format()),
                       InfoRow('Estimated total', p.estimate.format(), total: true),
                       Text(
                         'Deposit and payment are made outside the app (cash or bank transfer).',
