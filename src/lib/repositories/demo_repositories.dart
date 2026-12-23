@@ -130,8 +130,8 @@ class DemoTripRepository implements ITripRepository {
     ),
     Trip(
       bookingId: 'demo-t2', ref: 'VQ-2026-0014', status: BookingStatus.confirmed,
-      startAt: DateTime.now().toUtc().add(const Duration(days: 5)),
-      endAt: DateTime.now().toUtc().add(const Duration(days: 5, hours: 10)), groupSize: 10,
+      startAt: DateTime.utc(2026, 12, 15, 0),
+      endAt: DateTime.utc(2026, 12, 15, 10), groupSize: 10,
       pickup: 'Kuching Waterfront Hotel', destination: 'Kuching City tour',
       vanModel: 'Foton View CS2 2024', vanPlate: 'QSB 5678', customerName: 'Lee Wei Ming', customerPhone: '016-889 0021',
     ),

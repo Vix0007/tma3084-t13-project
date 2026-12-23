@@ -34,10 +34,10 @@ const _lee = _ReviewDetails(
     ('Rental mode', 'With driver'),
     ('Destination', 'Kuching City tour'),
     ('Group size', '10 people'),
-    ('Van rental · per trip', 'RM 320.00'),
-    ('Driver fee', 'RM 150.00'),
+    ('Van rental · 1 day', 'RM 350.00'),
+    ('Driver fee · 1 day', 'RM 150.00'),
   ],
-  total: 'RM 470.00',
+  total: 'RM 500.00',
   docs: {'Passport': true, 'Signed rental form': false},
   withDriver: true,
 );
