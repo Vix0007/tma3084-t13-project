@@ -228,7 +228,8 @@ class VanqCheckbox extends StatelessWidget {
               height: 24,
             ),
             const SizedBox(width: 8),
-            Text(label, style: AppText.body()),
+            // Flexible: a long label wraps instead of overflowing at large text sizes (NFR-SUS-01).
+            Flexible(child: Text(label, style: AppText.body())),
           ],
         ),
       ),

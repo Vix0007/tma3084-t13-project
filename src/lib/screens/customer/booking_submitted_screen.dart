@@ -1,17 +1,20 @@
 import 'package:flutter/material.dart';
 
+import '../../core/formatters.dart';
 import '../../data/sample_data.dart';
 import '../../main.dart';
+import '../../models/reservation.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text.dart';
 import '../../widgets/vanq_widgets.dart';
-import 'booking_form_screen.dart';
 import 'customer_shell.dart';
 
-/// Booking submitted – confirmation with reference number.
+/// Booking submitted – confirmation with the reference the server gave (FR-01 step 6).
 class BookingSubmittedScreen extends StatelessWidget {
-  const BookingSubmittedScreen({super.key, required this.draft});
-  final BookingDraft draft;
+  const BookingSubmittedScreen({super.key, required this.booking, required this.vanModel, required this.period});
+  final SubmittedBooking booking;
+  final String vanModel;
+  final TripPeriod period;
 
   @override
   Widget build(BuildContext context) {
@@ -57,7 +60,7 @@ class BookingSubmittedScreen extends StatelessWidget {
                               Text('Booking reference',
                                   style: AppText.caption()),
                               const SizedBox(height: 2),
-                              Text('VQ-2026-0012', style: AppText.title()),
+                              Text(booking.bookingRef, key: const Key('bookingRef'), style: AppText.title()),
                             ],
                           ),
                         ),
@@ -67,11 +70,11 @@ class BookingSubmittedScreen extends StatelessWidget {
                     const SizedBox(height: 12),
                     const HDivider(),
                     const SizedBox(height: 12),
-                    InfoRow('Van', draft.van.model),
+                    InfoRow('Van', vanModel),
                     const SizedBox(height: 12),
-                    const InfoRow('Dates', '10–12 Dec 2026'),
+                    InfoRow('Dates', fmtDayRange(period.start, period.end)),
                     const SizedBox(height: 12),
-                    InfoRow('Estimated total', rm(draft.total), total: true),
+                    InfoRow('Estimated total', booking.quotedPrice.format(), total: true),
                     const SizedBox(height: 12),
                     Container(
                       width: double.infinity,

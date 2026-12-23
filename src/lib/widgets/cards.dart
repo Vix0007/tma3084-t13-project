@@ -75,10 +75,11 @@ class StatusBadge extends StatelessWidget {
   factory StatusBadge.booking(BookingStatus s) {
     switch (s) {
       case BookingStatus.pending:
-      case BookingStatus.cancelled:
-        // "Action needed" bookings are still Pending in the design.
         return const StatusBadge(
             label: 'Pending', bg: AppColors.pendingBg, fg: AppColors.pendingText);
+      case BookingStatus.cancelled:
+        return const StatusBadge(
+            label: 'Cancelled', bg: AppColors.cancelledBg, fg: AppColors.cancelledText);
       case BookingStatus.confirmed:
         return const StatusBadge(
             label: 'Confirmed',
@@ -279,7 +280,7 @@ class BookingCard extends StatelessWidget {
   Widget build(BuildContext context) {
     Color noteBg = AppColors.bgScreen;
     Color noteFg = AppColors.textPrimary;
-    if (booking.status == BookingStatus.cancelled) {
+    if (booking.alert || booking.status == BookingStatus.cancelled) {
       noteBg = AppColors.cancelledBg;
       noteFg = AppColors.cancelledText;
     } else if (booking.status == BookingStatus.confirmed) {
@@ -333,9 +334,10 @@ class BookingCard extends StatelessWidget {
 
 /// "Van Card" on the customer home screen.
 class VanCard extends StatelessWidget {
-  const VanCard(this.van, {super.key, this.onTap});
+  const VanCard(this.van, {super.key, this.onTap, this.priceUnit = 'per trip'});
   final Van van;
   final VoidCallback? onTap;
+  final String priceUnit;
 
   @override
   Widget build(BuildContext context) {
@@ -396,7 +398,7 @@ class VanCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 9),
-                  Text('per trip', style: AppText.caption()),
+                  Text(priceUnit, style: AppText.caption()),
                 ],
               ),
             ],
@@ -476,12 +478,20 @@ class UploadTile extends StatelessWidget {
     required this.uploaded,
     required this.fileName,
     required this.onTap,
+    this.detail,
+    this.actionLabel,
   });
 
   final String title;
   final bool uploaded;
   final String fileName;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
+
+  /// Replaces the grey line under the title (file size, "Uploading…", an error).
+  final String? detail;
+
+  /// Replaces "Upload" / "Replace" (e.g. "Retry").
+  final String? actionLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -508,9 +518,10 @@ class UploadTile extends StatelessWidget {
               Text(title, style: AppText.headline()),
               const SizedBox(height: 4),
               Text(
-                uploaded
-                    ? '$fileName · 1.2 MB · Uploaded'
-                    : 'Camera or files · JPG, PNG or PDF, max 5 MB',
+                detail ??
+                    (uploaded
+                        ? '$fileName · Uploaded'
+                        : 'Camera or files · JPG, PNG or PDF, max 5 MB'),
                 style: AppText.caption(),
               ),
             ],
@@ -518,9 +529,9 @@ class UploadTile extends StatelessWidget {
         ),
         const SizedBox(width: 12),
         uploaded
-            ? PillAction(label: 'Replace', outlined: true, onTap: onTap)
+            ? PillAction(label: actionLabel ?? 'Replace', outlined: true, onTap: onTap)
             : PillAction(
-                label: 'Upload',
+                label: actionLabel ?? 'Upload',
                 icon: Icons.file_upload_outlined,
                 background: AppColors.brandAccent,
                 onTap: onTap,
