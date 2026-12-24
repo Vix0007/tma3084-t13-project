@@ -95,8 +95,9 @@ class _LoginScreenState extends State<LoginScreen> {
                         if (!_demo) ...[
                           Builder(builder: (context) {
                             final auth = context.watch<AuthProvider>();
-                            if (auth.errorMessage == null)
+                            if (auth.errorMessage == null) {
                               return const SizedBox.shrink();
+                            }
                             return Padding(
                               padding: const EdgeInsets.only(top: 16),
                               child: Text(auth.errorMessage!,
@@ -110,7 +111,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           final loading =
                               !_demo && context.watch<AuthProvider>().isLoading;
                           return VanqButton(
-                              label: loading ? 'Signing in…' : 'Sign In',
+                              label: loading ? 'Signing inâ€¦' : 'Sign In',
                               onPressed: loading ? null : _signIn);
                         }),
                         const SizedBox(height: 24),
@@ -129,7 +130,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Prototype demo – sign in as:',
+                          Text('Prototype demo â€“ sign in as:',
                               style: AppText.caption()),
                           const SizedBox(height: 8),
                           Wrap(
