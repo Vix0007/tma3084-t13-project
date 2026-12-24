@@ -16,7 +16,8 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('UI-01 Login shows the welcome text and demo roles', (tester) async {
+  testWidgets('UI-01 Login shows the welcome text and demo roles',
+      (tester) async {
     await openApp(tester);
 
     expect(find.text('Welcome to VanQ'), findsOneWidget);
@@ -48,6 +49,8 @@ void main() {
   testWidgets('Admin demo button opens UI-08 Dashboard', (tester) async {
     await openApp(tester);
 
+    await tester.ensureVisible(find.text('Admin'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Admin'));
     await tester.pumpAndSettle();
 
