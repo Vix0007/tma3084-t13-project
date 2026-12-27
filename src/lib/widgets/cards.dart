@@ -567,6 +567,7 @@ class DocReviewRow extends StatelessWidget {
     required this.onVerify,
     required this.onReject,
     required this.onView,
+    this.subtitle = 'Uploaded 18 Nov, 10:42 PM',
   });
 
   final String title;
@@ -574,6 +575,9 @@ class DocReviewRow extends StatelessWidget {
   final VoidCallback onVerify;
   final VoidCallback onReject;
   final VoidCallback onView;
+
+  /// Small grey line under the title (the live screen shows the review state here).
+  final String subtitle;
 
   @override
   Widget build(BuildContext context) {
@@ -600,7 +604,7 @@ class DocReviewRow extends StatelessWidget {
                   children: [
                     Text(title, style: AppText.headline()),
                     const SizedBox(height: 4),
-                    Text('Uploaded 18 Nov, 10:42 PM', style: AppText.caption()),
+                    Text(subtitle, style: AppText.caption()),
                   ],
                 ),
               ),
