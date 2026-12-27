@@ -1,5 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../repositories/admin_booking_repository.dart';
 import '../repositories/assignment_repository.dart';
 import '../repositories/auth_repository.dart';
 import '../repositories/demo_repositories.dart';
@@ -22,9 +23,11 @@ class AppServices {
     required this.places,
     required this.trips,
     IReservationRepository? reservation,
+    IAdminBookingRepository? adminBookings,
     FilePickerService? filePicker,
     ImageCompressor? compressor,
   })  : reservation = reservation ?? DemoReservationRepository(),
+        adminBookings = adminBookings ?? DemoAdminBookingRepository(),
         filePicker = filePicker ?? DemoFilePickerService(),
         compressor = compressor ?? NoImageCompressor();
 
@@ -38,6 +41,9 @@ class AppServices {
 
   /// FR-01 to FR-03 and UI-06 (Izzat). Optional in the constructor so the other test set-ups stay unchanged.
   final IReservationRepository reservation;
+
+  /// FR-20: the Admin's live booking list and document review (UI-08, UI-11).
+  final IAdminBookingRepository adminBookings;
   final FilePickerService filePicker;
   final ImageCompressor compressor;
 
@@ -59,6 +65,7 @@ class AppServices {
         places: SupabasePlaceRepository(client),
         trips: SupabaseTripRepository(client),
         reservation: SupabaseReservationRepository(client),
+        adminBookings: SupabaseAdminBookingRepository(client),
         filePicker: DeviceFilePickerService(),
         compressor: DeviceImageCompressor(),
       );

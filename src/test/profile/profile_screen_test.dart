@@ -3,7 +3,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:vanq/core/app_services.dart';
 import 'package:vanq/models/app_user.dart';
+import 'package:vanq/providers/admin_bookings_provider.dart';
 import 'package:vanq/providers/auth_provider.dart';
+import 'package:vanq/repositories/admin_booking_repository.dart';
+import 'package:vanq/repositories/demo_repositories.dart';
 import 'package:vanq/screens/admin/admin_dashboard_screen.dart';
 import 'package:vanq/screens/customer/home_screen.dart';
 import 'package:vanq/screens/driver/trip_schedule_screen.dart';
@@ -65,7 +68,15 @@ void main() {
     expect(find.textContaining(', Izzat'), findsNothing);
 
     await tester.pumpWidget(const SizedBox());
-    await pumpScreen(tester, const AdminDashboardScreen(), signedIn: named('Test Admin', UserRole.admin));
+    // The dashboard reads the shared AdminBookingsProvider that AdminShell provides.
+    await pumpScreen(
+      tester,
+      ChangeNotifierProvider(
+        create: (_) => AdminBookingsProvider(DemoAdminBookingRepository(), DemoFinanceRepository())..load(),
+        child: const AdminDashboardScreen(),
+      ),
+      signedIn: named('Test Admin', UserRole.admin),
+    );
     expect(find.text('TA'), findsOneWidget);
     expect(find.text('SB'), findsNothing);
   });
